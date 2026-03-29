@@ -2,6 +2,17 @@
 
 REST API backend untuk manajemen tim sepak bola amatir perusahaan XYZ, dibangun menggunakan **Go + Gin + GORM + PostgreSQL**.
 
+## Live Demo
+
+| | URL |
+|---|---|
+| **Frontend** | https://test-ayo-frontend-production.up.railway.app/login |
+| **API Base URL** | https://test-ayo-api-production.up.railway.app/api/v1 |
+| **Swagger UI** | https://test-ayo-api-production.up.railway.app/swagger/index.html |
+
+> API sudah di-deploy di Railway dan siap diakses. Untuk melihat integrasi API dengan frontend, buka **[https://test-ayo-frontend-production.up.railway.app/login](https://test-ayo-frontend-production.up.railway.app/login)**.
+> Login menggunakan akun seeder: `admin@xyz.com` / `password123`.
+
 ## Fitur
 
 - Manajemen tim sepak bola (CRUD)
@@ -237,8 +248,12 @@ make lint
 
 ## Swagger UI
 
-Setelah server berjalan, buka di browser:
+**Production (online):**
+```
+https://test-ayo-api-production.up.railway.app/swagger/index.html
+```
 
+**Local:**
 ```
 http://localhost:8080/swagger/index.html
 ```
@@ -275,7 +290,7 @@ http://localhost:8080/swagger/index.html
 | `DB_MAX_IDLE_CONNS` | `10` | Max idle connections |
 | `JWT_SECRET` | *(wajib diganti)* | Secret key JWT — **jangan gunakan default di production** |
 | `JWT_EXPIRATION` | `24h` | Masa berlaku token |
-| `ALLOWED_ORIGIN` | `http://localhost:3000` | Origin CORS yang diizinkan |
+| `ALLOWED_ORIGINS` | `http://localhost:3000` | Daftar origin CORS yang diizinkan, pisahkan dengan koma. Di `development` semua origin diizinkan (`*`). Di `production` hanya origin yang terdaftar yang diizinkan. |
 
 ---
 
@@ -283,6 +298,12 @@ http://localhost:8080/swagger/index.html
 
 ### Base URL
 
+**Production (Railway):**
+```
+https://test-ayo-api-production.up.railway.app/api/v1
+```
+
+**Local:**
 ```
 http://localhost:8080/api/v1
 ```

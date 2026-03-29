@@ -3,7 +3,7 @@ package middleware
 import (
 	"fmt"
 	"net/http"
-	"os"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -24,14 +24,27 @@ func Logger() gin.HandlerFunc {
 	})
 }
 
-// CORS sets Cross-Origin Resource Sharing headers
-func CORS() gin.HandlerFunc {
-	allowedOrigin := os.Getenv("ALLOWED_ORIGIN")
-	if allowedOrigin == "" {
-		allowedOrigin = "http://localhost:3000"
+// CORS sets Cross-Origin Resource Sharing headers.
+// In development mode all origins are allowed (*).
+// In production only origins present in allowedOrigins are permitted.
+func CORS(env string, allowedOrigins []string) gin.HandlerFunc {
+	originSet := make(map[string]struct{}, len(allowedOrigins))
+	for _, o := range allowedOrigins {
+		if o = strings.TrimSpace(o); o != "" {
+			originSet[o] = struct{}{}
+		}
 	}
+
 	return func(c *gin.Context) {
-		c.Header("Access-Control-Allow-Origin", allowedOrigin)
+		if env != "production" {
+			c.Header("Access-Control-Allow-Origin", "*")
+		} else {
+			origin := c.Request.Header.Get("Origin")
+			if _, ok := originSet[origin]; ok {
+				c.Header("Access-Control-Allow-Origin", origin)
+				c.Header("Vary", "Origin")
+			}
+		}
 		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
 		c.Header("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		c.Header("Access-Control-Max-Age", "86400")

@@ -4,6 +4,25 @@ REST API untuk manajemen tim sepak bola amatir **Perusahaan XYZ**.
 
 ---
 
+## Live Demo
+
+| Layanan | URL |
+|---|---|
+| **Frontend (Integrasi API)** | https://test-ayo-frontend-production.up.railway.app/login |
+| **API Base URL (Production)** | https://test-ayo-api-production.up.railway.app/api/v1 |
+| **Swagger UI (Online)** | https://test-ayo-api-production.up.railway.app/swagger/index.html |
+
+> Untuk melihat integrasi API dengan frontend secara langsung, buka **https://test-ayo-frontend-production.up.railway.app/login**.
+> Login menggunakan akun seeder: `admin@xyz.com` / `password123`.
+
+## Dokumentasi Lengkap
+
+Dokumentasi API lengkap (termasuk contoh request/response, tabel query parameter, dan panduan integrasi frontend) tersedia dalam format Word:
+
+📄 **[`docs/Football_API_Documentation.docx`](./Football_API_Documentation.docx)**
+
+---
+
 ## Daftar Isi
 
 - [Setup & Konfigurasi](#setup--konfigurasi)
@@ -35,7 +54,7 @@ Konfigurasi dilakukan melalui environment variable (atau file `.env`):
 | `DB_NAME` | `football_db` | Nama database |
 | `JWT_SECRET` | `super-secret-jwt-key-change-in-production` | Secret key JWT — **wajib diganti di production** |
 | `JWT_EXPIRATION` | `24h` | Durasi token JWT |
-| `ALLOWED_ORIGIN` | `http://localhost:3000` | Origin CORS yang diizinkan |
+| `ALLOWED_ORIGINS` | `http://localhost:3000` | Daftar origin CORS yang diizinkan (pisahkan dengan koma). Di `development` semua origin diizinkan (`*`). Di `production` hanya origin terdaftar yang diizinkan. |
 
 ---
 
@@ -101,6 +120,12 @@ Untuk error:
 
 ### Base URL
 
+**Production (Railway):**
+```
+https://test-ayo-api-production.up.railway.app/api/v1
+```
+
+**Local:**
 ```
 http://localhost:8080/api/v1
 ```

@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -13,11 +14,12 @@ type Config struct {
 }
 
 type ServerConfig struct {
-	Port         string
-	Env          string
-	ReadTimeout  time.Duration
-	WriteTimeout time.Duration
-	IdleTimeout  time.Duration
+	Port           string
+	Env            string
+	ReadTimeout    time.Duration
+	WriteTimeout   time.Duration
+	IdleTimeout    time.Duration
+	AllowedOrigins []string
 }
 
 type DatabaseConfig struct {
@@ -38,11 +40,12 @@ type JWTConfig struct {
 func Load() *Config {
 	return &Config{
 		Server: ServerConfig{
-			Port:         getEnv("SERVER_PORT", "8080"),
-			Env:          getEnv("ENVIRONMENT", "development"),
-			ReadTimeout:  getEnvAsDuration("READ_TIMEOUT", 30*time.Second),
-			WriteTimeout: getEnvAsDuration("WRITE_TIMEOUT", 30*time.Second),
-			IdleTimeout:  getEnvAsDuration("IDLE_TIMEOUT", 60*time.Second),
+			Port:           getEnv("SERVER_PORT", "8080"),
+			Env:            getEnv("ENVIRONMENT", "development"),
+			ReadTimeout:    getEnvAsDuration("READ_TIMEOUT", 30*time.Second),
+			WriteTimeout:   getEnvAsDuration("WRITE_TIMEOUT", 30*time.Second),
+			IdleTimeout:    getEnvAsDuration("IDLE_TIMEOUT", 60*time.Second),
+			AllowedOrigins: getEnvAsStringSlice("ALLOWED_ORIGINS", []string{"http://localhost:3000"}),
 		},
 		Database: DatabaseConfig{
 			Host:         getEnv("DB_HOST", "localhost"),
@@ -81,6 +84,20 @@ func getEnvAsDuration(key string, defaultValue time.Duration) time.Duration {
 		if d, err := time.ParseDuration(value); err == nil {
 			return d
 		}
+	}
+	return defaultValue
+}
+
+func getEnvAsStringSlice(key string, defaultValue []string) []string {
+	if value := os.Getenv(key); value != "" {
+		parts := strings.Split(value, ",")
+		result := make([]string, 0, len(parts))
+		for _, p := range parts {
+			if p = strings.TrimSpace(p); p != "" {
+				result = append(result, p)
+			}
+		}
+		return result
 	}
 	return defaultValue
 }

@@ -76,7 +76,7 @@ func (s *Server) setupRouter() {
 	r := gin.New()
 	r.Use(gin.Recovery())
 	r.Use(middleware.Logger())
-	r.Use(middleware.CORS())
+	r.Use(middleware.CORS(s.cfg.Server.Env, s.cfg.Server.AllowedOrigins))
 	r.Use(middleware.SecurityHeaders())
 	r.Use(middleware.RequestSizeLimiter(5 << 20)) // 5MB limit
 	r.Use(middleware.RateLimiter(10, 30))         // 10 req/s per IP, burst 30

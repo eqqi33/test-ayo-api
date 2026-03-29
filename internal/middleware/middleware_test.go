@@ -116,27 +116,52 @@ func TestAuthMiddleware_ValidToken(t *testing.T) {
 
 // ─── CORS middleware ──────────────────────────────────────────────────────────
 
-func TestCORSMiddleware_SetsHeaders(t *testing.T) {
-	t.Setenv("ALLOWED_ORIGIN", "http://localhost:3000")
-
+func TestCORSMiddleware_Development_AllowsAll(t *testing.T) {
 	r := gin.New()
-	r.Use(middleware.CORS())
+	r.Use(middleware.CORS("development", []string{"http://localhost:3000"}))
 	r.GET("/ping", func(c *gin.Context) { c.Status(http.StatusOK) })
 
 	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
+	req.Header.Set("Origin", "http://any-origin.com")
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, req)
 
-	assert.Equal(t, "http://localhost:3000", w.Header().Get("Access-Control-Allow-Origin"))
+	assert.Equal(t, "*", w.Header().Get("Access-Control-Allow-Origin"))
 	assert.Contains(t, w.Header().Get("Access-Control-Allow-Methods"), "GET")
 	assert.Contains(t, w.Header().Get("Access-Control-Allow-Headers"), "Authorization")
 }
 
-func TestCORSMiddleware_Preflight(t *testing.T) {
-	t.Setenv("ALLOWED_ORIGIN", "http://localhost:3000")
-
+func TestCORSMiddleware_Production_AllowsWhitelistedOrigin(t *testing.T) {
+	allowedOrigins := []string{"https://test-ayo-frontend-production.up.railway.app", "http://localhost:3000"}
 	r := gin.New()
-	r.Use(middleware.CORS())
+	r.Use(middleware.CORS("production", allowedOrigins))
+	r.GET("/ping", func(c *gin.Context) { c.Status(http.StatusOK) })
+
+	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
+	req.Header.Set("Origin", "https://test-ayo-frontend-production.up.railway.app")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	assert.Equal(t, "https://test-ayo-frontend-production.up.railway.app", w.Header().Get("Access-Control-Allow-Origin"))
+	assert.Equal(t, "Origin", w.Header().Get("Vary"))
+}
+
+func TestCORSMiddleware_Production_BlocksUnknownOrigin(t *testing.T) {
+	r := gin.New()
+	r.Use(middleware.CORS("production", []string{"https://test-ayo-frontend-production.up.railway.app"}))
+	r.GET("/ping", func(c *gin.Context) { c.Status(http.StatusOK) })
+
+	req := httptest.NewRequest(http.MethodGet, "/ping", nil)
+	req.Header.Set("Origin", "https://evil-site.com")
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+
+	assert.Empty(t, w.Header().Get("Access-Control-Allow-Origin"))
+}
+
+func TestCORSMiddleware_Preflight(t *testing.T) {
+	r := gin.New()
+	r.Use(middleware.CORS("development", nil))
 	r.OPTIONS("/ping", func(c *gin.Context) { c.Status(http.StatusOK) })
 
 	req := httptest.NewRequest(http.MethodOptions, "/ping", nil)

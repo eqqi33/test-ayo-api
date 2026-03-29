@@ -45,6 +45,10 @@ func NewDatabase(cfg *config.DatabaseConfig, env string) (*DB, error) {
 		return nil, fmt.Errorf("migration failed: %w", err)
 	}
 
+	if err := Seed(db); err != nil {
+		return nil, fmt.Errorf("seeder failed: %w", err)
+	}
+
 	return &DB{db}, nil
 }
 

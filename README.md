@@ -9,6 +9,8 @@ REST API backend untuk manajemen tim sepak bola amatir perusahaan XYZ, dibangun 
 - Penjadwalan pertandingan antar tim
 - Pelaporan hasil pertandingan beserta detail gol
 - Laporan pertandingan lengkap (skor, status, top scorer, akumulasi kemenangan)
+- **Pagination & search** pada semua endpoint list (max 50 data/halaman)
+- **Seeder otomatis** — data awal langsung tersedia saat pertama kali app dijalankan
 - Autentikasi admin menggunakan JWT
 - Soft delete pada semua data
 - Security headers & request size limiter
@@ -50,7 +52,9 @@ REST API backend untuk manajemen tim sepak bola amatir perusahaan XYZ, dibangun 
 │   ├── repositories/             # Implementasi GORM repository
 │   ├── services/                 # Business logic
 │   └── server/server.go          # DI wiring & router setup
-├── pkg/database/database.go      # Koneksi DB + AutoMigrate
+├── pkg/database/
+│   ├── database.go               # Koneksi DB + AutoMigrate
+│   └── seeder.go                 # Data awal (teams, players, matches, admin)
 ├── docs/
 │   ├── swagger/                  # Auto-generated Swagger docs (docs.go, swagger.json, swagger.yaml)
 │   ├── Football_API.postman_collection.json
@@ -179,6 +183,12 @@ make docker-logs
 # Stop
 make docker-down
 ```
+
+> **Seeder otomatis berjalan** saat pertama kali app start (jika database masih kosong).
+> Data yang dibuat:
+> - 1 akun admin (`admin@xyz.com` / `password123`)
+> - 8 tim dengan 11 pemain masing-masing (88 pemain total)
+> - 16 pertandingan (12 completed dengan hasil & gol, 4 scheduled)
 
 ### 3. Jalankan lokal (tanpa Docker)
 
@@ -392,6 +402,35 @@ POST /api/v1/teams
 GET /api/v1/teams
 ```
 
+**Query Parameters:**
+
+| Parameter | Tipe | Default | Keterangan |
+|---|---|---|---|
+| `page` | int | `1` | Nomor halaman |
+| `limit` | int | `20` | Jumlah data per halaman (max: 50) |
+| `search` | string | - | Filter berdasarkan nama tim atau kota |
+
+**Contoh:** `GET /api/v1/teams?page=1&limit=10&search=jakarta`
+
+**Response:**
+```json
+{
+  "status": "success",
+  "message": "teams retrieved successfully",
+  "data": {
+    "items": [ { "id": 1, "name": "Garuda FC", "city": "Jakarta", "..." } ],
+    "meta": {
+      "page": 1,
+      "limit": 10,
+      "total": 8,
+      "total_pages": 1,
+      "has_next": false,
+      "has_prev": false
+    }
+  }
+}
+```
+
 ---
 
 #### Detail Tim
@@ -457,6 +496,17 @@ POST /api/v1/teams/:team_id/players
 GET /api/v1/teams/:team_id/players
 ```
 
+**Query Parameters:**
+
+| Parameter | Tipe | Default | Keterangan |
+|---|---|---|---|
+| `page` | int | `1` | Nomor halaman |
+| `limit` | int | `20` | Jumlah data per halaman (max: 50) |
+| `search` | string | - | Filter berdasarkan nama pemain |
+| `position` | string | - | Filter posisi: `penyerang` \| `gelandang` \| `bertahan` \| `penjaga gawang` |
+
+**Contoh:** `GET /api/v1/teams/1/players?position=penyerang&search=budi`
+
 ---
 
 #### Detail Pemain
@@ -520,6 +570,17 @@ POST /api/v1/matches
 ```
 GET /api/v1/matches
 ```
+
+**Query Parameters:**
+
+| Parameter | Tipe | Default | Keterangan |
+|---|---|---|---|
+| `page` | int | `1` | Nomor halaman |
+| `limit` | int | `20` | Jumlah data per halaman (max: 50) |
+| `status` | string | - | Filter status: `scheduled` \| `completed` |
+| `search` | string | - | Filter berdasarkan nama tim home atau away |
+
+**Contoh:** `GET /api/v1/matches?status=scheduled&page=1&limit=10`
 
 ---
 
@@ -623,32 +684,48 @@ GET /api/v1/matches/:id/result
 GET /api/v1/reports/matches
 ```
 
+**Query Parameters:**
+
+| Parameter | Tipe | Default | Keterangan |
+|---|---|---|---|
+| `page` | int | `1` | Nomor halaman |
+| `limit` | int | `20` | Jumlah data per halaman (max: 50) |
+
 **Response:**
 ```json
 {
   "status": "success",
   "message": "match reports retrieved successfully",
-  "data": [
-    {
-      "match_id": 1,
-      "match_date": "2025-04-01",
-      "match_time": "19:00",
-      "home_team": "Persija Jakarta",
-      "away_team": "Arema FC",
-      "home_score": 3,
-      "away_score": 1,
-      "match_status": "Tim Home Menang",
-      "top_scorers": [
-        { "player_id": 5, "player_name": "Bambang Pamungkas", "team_name": "Persija Jakarta", "goal_count": 2 }
-      ],
-      "home_team_total_wins": 5,
-      "away_team_total_wins": 2,
-      "goals": [
-        { "player_id": 5, "player_name": "Bambang Pamungkas", "team_name": "Persija Jakarta", "minute": 12 },
-        { "player_id": 5, "player_name": "Bambang Pamungkas", "team_name": "Persija Jakarta", "minute": 45 }
-      ]
+  "data": {
+    "items": [
+      {
+        "match_id": 1,
+        "match_date": "2025-04-01",
+        "match_time": "19:00",
+        "home_team": "Garuda FC",
+        "away_team": "Nusantara United",
+        "home_score": 2,
+        "away_score": 1,
+        "match_status": "Tim Home Menang",
+        "top_scorers": [
+          { "player_id": 5, "player_name": "Budi Santoso", "team_name": "Garuda FC", "goal_count": 2 }
+        ],
+        "home_team_total_wins": 3,
+        "away_team_total_wins": 1,
+        "goals": [
+          { "player_id": 5, "player_name": "Budi Santoso", "team_name": "Garuda FC", "minute": 23 }
+        ]
+      }
+    ],
+    "meta": {
+      "page": 1,
+      "limit": 20,
+      "total": 12,
+      "total_pages": 1,
+      "has_next": false,
+      "has_prev": false
     }
-  ]
+  }
 }
 ```
 
@@ -673,6 +750,37 @@ Semua respons menggunakan format JSON:
   "data": { ... }
 }
 ```
+
+### Format Respons Paginated (endpoint list)
+
+Endpoint list (`GET /teams`, `GET /teams/:id/players`, `GET /matches`, `GET /reports/matches`) mengembalikan format:
+
+```json
+{
+  "status": "success",
+  "message": "...",
+  "data": {
+    "items": [ ... ],
+    "meta": {
+      "page": 1,
+      "limit": 20,
+      "total": 88,
+      "total_pages": 5,
+      "has_next": true,
+      "has_prev": false
+    }
+  }
+}
+```
+
+| Field | Keterangan |
+|---|---|
+| `page` | Halaman saat ini |
+| `limit` | Jumlah item per halaman |
+| `total` | Total seluruh data |
+| `total_pages` | Total halaman |
+| `has_next` | Ada halaman berikutnya? |
+| `has_prev` | Ada halaman sebelumnya? |
 
 ---
 
@@ -712,6 +820,32 @@ goals           → detail gol (id, match_id, player_id, minute)
 ```
 
 ---
+
+## Seeder Data Awal
+
+Seeder otomatis berjalan saat pertama kali app dijalankan dan **hanya aktif jika database masih kosong** (idempoten).
+
+| Tabel | Jumlah | Keterangan |
+|---|---|---|
+| `users` | 1 | Admin: `admin@xyz.com` / `password123` |
+| `teams` | 8 | Tim dari berbagai kota di Indonesia |
+| `players` | 88 | 11 pemain per tim (1 GK, 3 DEF, 3 MID, 4 FWD) |
+| `matches` | 16 | 12 completed (3 round) + 4 scheduled (round 4) |
+| `match_results` | 12 | Hasil pertandingan yang sudah selesai |
+| `goals` | 31 | Detail gol per pertandingan |
+
+**Tim yang tersedia:**
+
+| # | Tim | Kota |
+|---|---|---|
+| 1 | Garuda FC | Jakarta |
+| 2 | Nusantara United | Bandung |
+| 3 | Persija Muda | Jakarta |
+| 4 | Elang Jawa FC | Surabaya |
+| 5 | Sriwijaya Warriors | Palembang |
+| 6 | Borneo Putra | Balikpapan |
+| 7 | Makassar United | Makassar |
+| 8 | Bali Island FC | Denpasar |
 
 ---
 

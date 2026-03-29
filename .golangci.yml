@@ -1,0 +1,49 @@
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - errcheck       # unchecked errors
+    - gosimple       # simplifications
+    - govet          # vet checks
+    - ineffassign    # unused assignments
+    - staticcheck    # static analysis (SA, S1, etc.)
+    - unused         # unused code
+    - gofmt          # formatting
+    - misspell       # common spelling mistakes
+    - bodyclose      # HTTP response body not closed
+    - gosec          # security issues (OWASP)
+    - revive         # drop-in replacement for golint
+    - noctx          # HTTP requests without context
+  disable:
+    - depguard
+
+linters-settings:
+  gofmt:
+    simplify: true
+  gosec:
+    excludes:
+      - G104  # errors unhandled — covered by errcheck
+  revive:
+    rules:
+      - name: exported
+        disabled: true   # don't require all exported symbols to have docs
+
+issues:
+  # Don't require error checks in test files (table-driven tests use _ often)
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
+        - gosec
+
+  # Maximum issues per linter (0 = unlimited)
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+output:
+  formats:
+    - format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true

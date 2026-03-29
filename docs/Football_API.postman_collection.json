@@ -1,0 +1,618 @@
+{
+  "info": {
+    "name": "Football Team Management API",
+    "description": "REST API untuk manajemen tim sepak bola amatir Perusahaan XYZ.\n\n## Setup\n1. Import collection ini ke Postman\n2. Set environment variable `base_url` = `http://localhost:8080`\n3. Jalankan **Register** lalu **Login** — token otomatis tersimpan\n4. Semua request selain Register/Login sudah otomatis pakai token\n\n## Alur Penggunaan\n1. Register & Login\n2. Buat Tim (POST /teams)\n3. Tambah Pemain ke Tim (POST /teams/:team_id/players)\n4. Buat Jadwal Pertandingan (POST /matches)\n5. Laporkan Hasil Pertandingan (POST /matches/:id/result)\n6. Lihat Report (GET /reports/matches)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/register", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Admin XYZ\",\n  \"email\": \"admin@xyz.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "description": "Daftarkan akun admin baru.\n\n**Validasi:**\n- name: min 2, max 100 karakter\n- email: format email valid\n- password: min 8 karakter"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"admin registered successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Admin XYZ\",\n    \"email\": \"admin@xyz.com\"\n  }\n}"
+            },
+            {
+              "name": "409 Email sudah terdaftar",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"email already registered\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.collectionVariables.set('token', json.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/api/v1/auth/login", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@xyz.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "description": "Login dan dapatkan JWT token. Token otomatis disimpan ke variable `token` via test script."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"login successful\",\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n    \"user\": {\n      \"id\": 1,\n      \"name\": \"Admin XYZ\",\n      \"email\": \"admin@xyz.com\"\n    }\n  }\n}"
+            },
+            {
+              "name": "401 Salah email/password",
+              "status": "Unauthorized",
+              "code": 401,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"invalid credentials\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/auth/logout", "host": ["{{base_url}}"], "path": ["api", "v1", "auth", "logout"] },
+            "description": "Logout dan invalidasi session. Token tidak bisa dipakai lagi setelah ini."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"logout successful\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teams",
+      "item": [
+        {
+          "name": "Create Team",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/teams", "host": ["{{base_url}}"], "path": ["api", "v1", "teams"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Garuda FC\",\n  \"logo\": \"https://example.com/logo.png\",\n  \"year_founded\": 2010,\n  \"address\": \"Jl. Merdeka No. 1\",\n  \"city\": \"Jakarta\"\n}"
+            },
+            "description": "Buat tim baru.\n\n**Validasi:**\n- name: required, min 2, max 100 karakter, unik\n- year_founded: required, antara 1800–2100\n- address: required\n- city: required\n- logo: opsional"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"team created successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Garuda FC\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"year_founded\": 2010,\n    \"address\": \"Jl. Merdeka No. 1\",\n    \"city\": \"Jakarta\",\n    \"created_at\": \"2025-04-01T10:00:00Z\",\n    \"updated_at\": \"2025-04-01T10:00:00Z\"\n  }\n}"
+            },
+            {
+              "name": "409 Nama sudah ada",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"team name already exists\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Teams",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/teams?page=1&limit=20&search=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "teams"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Nomor halaman (default: 1)" },
+                { "key": "limit", "value": "20", "description": "Jumlah data per halaman (default: 20, max: 50)" },
+                { "key": "search", "value": "", "description": "Cari berdasarkan nama tim atau kota" }
+              ]
+            },
+            "description": "Ambil semua tim yang aktif (belum dihapus) dengan pagination.\n\n**Query params:**\n- `page`: nomor halaman (default: 1)\n- `limit`: jumlah per halaman (default: 20, max: 50)\n- `search`: filter berdasarkan nama tim atau kota (opsional)"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"teams retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 1,\n        \"name\": \"Garuda FC\",\n        \"logo\": \"https://example.com/logo.png\",\n        \"year_founded\": 2010,\n        \"address\": \"Jl. Merdeka No. 1\",\n        \"city\": \"Jakarta\",\n        \"created_at\": \"2025-04-01T10:00:00Z\",\n        \"updated_at\": \"2025-04-01T10:00:00Z\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 20,\n      \"total\": 1,\n      \"total_pages\": 1,\n      \"has_next\": false,\n      \"has_prev\": false\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Team by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/teams/1", "host": ["{{base_url}}"], "path": ["api", "v1", "teams", "1"] },
+            "description": "Ambil detail satu tim berdasarkan ID."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"team retrieved successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Garuda FC\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"year_founded\": 2010,\n    \"address\": \"Jl. Merdeka No. 1\",\n    \"city\": \"Jakarta\",\n    \"created_at\": \"2025-04-01T10:00:00Z\",\n    \"updated_at\": \"2025-04-01T10:00:00Z\"\n  }\n}"
+            },
+            {
+              "name": "404 Tidak ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"team not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Team",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/teams/1", "host": ["{{base_url}}"], "path": ["api", "v1", "teams", "1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Garuda FC Updated\",\n  \"city\": \"Bandung\"\n}"
+            },
+            "description": "Update data tim. Semua field opsional — hanya field yang dikirim yang diupdate."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"team updated successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"Garuda FC Updated\",\n    \"logo\": \"https://example.com/logo.png\",\n    \"year_founded\": 2010,\n    \"address\": \"Jl. Merdeka No. 1\",\n    \"city\": \"Bandung\",\n    \"created_at\": \"2025-04-01T10:00:00Z\",\n    \"updated_at\": \"2025-04-01T11:00:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Team",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/teams/1", "host": ["{{base_url}}"], "path": ["api", "v1", "teams", "1"] },
+            "description": "Soft delete tim. Data tidak benar-benar dihapus dari database."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"team deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Players",
+      "item": [
+        {
+          "name": "Add Player to Team",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/teams/1/players", "host": ["{{base_url}}"], "path": ["api", "v1", "teams", "1", "players"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso\",\n  \"height\": 175.5,\n  \"weight\": 68.0,\n  \"position\": \"penyerang\",\n  \"jersey_number\": 9\n}"
+            },
+            "description": "Tambah pemain ke tim tertentu.\n\n**Posisi yang valid:**\n- `penyerang`\n- `gelandang`\n- `bertahan`\n- `penjaga gawang`\n\n**Validasi:**\n- name: required, min 2, max 100 karakter\n- height: required, angka positif (dalam cm)\n- weight: required, angka positif (dalam kg)\n- position: required, harus salah satu dari 4 pilihan di atas\n- jersey_number: required, antara 1–99, unik dalam satu tim"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"player created successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"team_id\": 1,\n    \"team\": { \"id\": 1, \"name\": \"Garuda FC\" },\n    \"name\": \"Budi Santoso\",\n    \"height\": 175.5,\n    \"weight\": 68.0,\n    \"position\": \"penyerang\",\n    \"jersey_number\": 9,\n    \"created_at\": \"2025-04-01T10:00:00Z\",\n    \"updated_at\": \"2025-04-01T10:00:00Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Posisi tidak valid",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"invalid position: must be one of penyerang, gelandang, bertahan, penjaga gawang\"\n}"
+            },
+            {
+              "name": "409 Nomor punggung sudah dipakai",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"jersey number 9 is already taken in this team\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Players by Team",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/teams/1/players?page=1&limit=20&search=&position=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "teams", "1", "players"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Nomor halaman (default: 1)" },
+                { "key": "limit", "value": "20", "description": "Jumlah data per halaman (default: 20, max: 50)" },
+                { "key": "search", "value": "", "description": "Cari berdasarkan nama pemain" },
+                { "key": "position", "value": "", "description": "Filter posisi: penyerang | gelandang | bertahan | penjaga gawang" }
+              ]
+            },
+            "description": "Ambil semua pemain aktif dalam satu tim dengan pagination.\n\n**Query params:**\n- `page`: nomor halaman (default: 1)\n- `limit`: jumlah per halaman (default: 20, max: 50)\n- `search`: filter berdasarkan nama pemain (opsional)\n- `position`: filter posisi — `penyerang` | `gelandang` | `bertahan` | `penjaga gawang` (opsional)"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"players retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 1,\n        \"team_id\": 1,\n        \"name\": \"Budi Santoso\",\n        \"height\": 175.5,\n        \"weight\": 68.0,\n        \"position\": \"penyerang\",\n        \"jersey_number\": 9,\n        \"created_at\": \"2025-04-01T10:00:00Z\",\n        \"updated_at\": \"2025-04-01T10:00:00Z\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 20,\n      \"total\": 1,\n      \"total_pages\": 1,\n      \"has_next\": false,\n      \"has_prev\": false\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Player by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/players/1", "host": ["{{base_url}}"], "path": ["api", "v1", "players", "1"] },
+            "description": "Ambil detail satu pemain berdasarkan ID."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"player retrieved successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"team_id\": 1,\n    \"team\": { \"id\": 1, \"name\": \"Garuda FC\" },\n    \"name\": \"Budi Santoso\",\n    \"height\": 175.5,\n    \"weight\": 68.0,\n    \"position\": \"penyerang\",\n    \"jersey_number\": 9,\n    \"created_at\": \"2025-04-01T10:00:00Z\",\n    \"updated_at\": \"2025-04-01T10:00:00Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Player",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/players/1", "host": ["{{base_url}}"], "path": ["api", "v1", "players", "1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Budi Santoso Jr\",\n  \"height\": 176.0,\n  \"weight\": 69.5,\n  \"position\": \"gelandang\",\n  \"jersey_number\": 10\n}"
+            },
+            "description": "Update data pemain. Semua field opsional — hanya field yang dikirim yang diupdate. Tim tidak bisa diubah."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"player updated successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"team_id\": 1,\n    \"name\": \"Budi Santoso Jr\",\n    \"height\": 176.0,\n    \"weight\": 69.5,\n    \"position\": \"gelandang\",\n    \"jersey_number\": 10\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Player",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/players/1", "host": ["{{base_url}}"], "path": ["api", "v1", "players", "1"] },
+            "description": "Soft delete pemain. Data tidak benar-benar dihapus dari database."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"player deleted successfully\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Matches",
+      "item": [
+        {
+          "name": "Create Match Schedule",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/matches", "host": ["{{base_url}}"], "path": ["api", "v1", "matches"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"match_date\": \"2025-04-15\",\n  \"match_time\": \"19:00\",\n  \"home_team_id\": 1,\n  \"away_team_id\": 2\n}"
+            },
+            "description": "Buat jadwal pertandingan baru.\n\n**Validasi:**\n- match_date: required, format `YYYY-MM-DD`\n- match_time: required, format `HH:MM` (24 jam)\n- home_team_id: required, tim harus ada\n- away_team_id: required, tim harus ada, tidak boleh sama dengan home_team_id"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"match scheduled successfully\",\n  \"data\": {\n    \"id\": 1,\n    \"match_date\": \"2025-04-15\",\n    \"match_time\": \"19:00\",\n    \"home_team_id\": 1,\n    \"away_team_id\": 2,\n    \"home_team\": { \"id\": 1, \"name\": \"Garuda FC\" },\n    \"away_team\": { \"id\": 2, \"name\": \"Nusantara United\" },\n    \"status\": \"scheduled\",\n    \"created_at\": \"2025-04-01T10:00:00Z\",\n    \"updated_at\": \"2025-04-01T10:00:00Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Tim sama",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"home team and away team must be different\"\n}"
+            },
+            {
+              "name": "404 Tim tidak ditemukan",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"home team not found\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get All Matches",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/matches?page=1&limit=20&status=&search=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "matches"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Nomor halaman (default: 1)" },
+                { "key": "limit", "value": "20", "description": "Jumlah data per halaman (default: 20, max: 50)" },
+                { "key": "status", "value": "", "description": "Filter status: scheduled | completed" },
+                { "key": "search", "value": "", "description": "Cari berdasarkan nama tim (home atau away)" }
+              ]
+            },
+            "description": "Ambil semua jadwal pertandingan dengan pagination, diurutkan dari yang terbaru.\n\n**Query params:**\n- `page`: nomor halaman (default: 1)\n- `limit`: jumlah per halaman (default: 20, max: 50)\n- `status`: filter status — `scheduled` | `completed` (opsional)\n- `search`: filter berdasarkan nama tim home atau away (opsional)"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"matches retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"id\": 1,\n        \"match_date\": \"2025-04-15\",\n        \"match_time\": \"19:00\",\n        \"home_team_id\": 1,\n        \"away_team_id\": 2,\n        \"home_team\": { \"id\": 1, \"name\": \"Garuda FC\" },\n        \"away_team\": { \"id\": 2, \"name\": \"Nusantara United\" },\n        \"status\": \"scheduled\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 20,\n      \"total\": 1,\n      \"total_pages\": 1,\n      \"has_next\": false,\n      \"has_prev\": false\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Match by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/matches/1", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1"] },
+            "description": "Ambil detail jadwal pertandingan berdasarkan ID."
+          }
+        },
+        {
+          "name": "Update Match Schedule",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/matches/1", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"match_date\": \"2025-04-20\",\n  \"match_time\": \"15:30\"\n}"
+            },
+            "description": "Update jadwal pertandingan. Semua field opsional.\n\n**Catatan:** Pertandingan yang sudah `completed` tidak bisa diupdate."
+          },
+          "response": [
+            {
+              "name": "400 Match sudah selesai",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"cannot update a completed match schedule\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Match",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/matches/1", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1"] },
+            "description": "Soft delete jadwal pertandingan."
+          }
+        },
+        {
+          "name": "Report Match Result",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/api/v1/matches/1/result", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1", "result"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"home_score\": 2,\n  \"away_score\": 1,\n  \"goals\": [\n    { \"player_id\": 1, \"minute\": 23 },\n    { \"player_id\": 1, \"minute\": 67 },\n    { \"player_id\": 5, \"minute\": 45 }\n  ]\n}"
+            },
+            "description": "Laporkan hasil pertandingan.\n\n**Aturan:**\n- `home_score` harus sama dengan jumlah gol dari pemain tim home\n- `away_score` harus sama dengan jumlah gol dari pemain tim away\n- Setiap pemain di `goals` harus merupakan anggota salah satu tim yang bertanding\n- Waktu gol: antara 1–120 menit\n- Bisa di-report ulang untuk koreksi (gol lama otomatis dihapus)\n- Match status berubah menjadi `completed` setelah di-report"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"match result reported successfully\",\n  \"data\": {\n    \"match_id\": 1,\n    \"home_score\": 2,\n    \"away_score\": 1,\n    \"final_status\": \"Tim Home Menang\",\n    \"goals\": [\n      { \"player_id\": 1, \"player_name\": \"Budi Santoso\", \"team_name\": \"Garuda FC\", \"minute\": 23 },\n      { \"player_id\": 1, \"player_name\": \"Budi Santoso\", \"team_name\": \"Garuda FC\", \"minute\": 67 },\n      { \"player_id\": 5, \"player_name\": \"Andi Wijaya\", \"team_name\": \"Nusantara United\", \"minute\": 45 }\n    ],\n    \"created_at\": \"2025-04-15T21:00:00Z\",\n    \"updated_at\": \"2025-04-15T21:00:00Z\"\n  }\n}"
+            },
+            {
+              "name": "400 Skor tidak konsisten",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"home_score (3) does not match number of goals by home team players (2)\"\n}"
+            },
+            {
+              "name": "400 Pemain bukan dari tim ini",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"player Budi (ID 1) does not belong to either team in this match\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Match Result",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/matches/1/result", "host": ["{{base_url}}"], "path": ["api", "v1", "matches", "1", "result"] },
+            "description": "Ambil hasil pertandingan beserta detail gol.\n\n**`final_status` values:** `Tim Home Menang` | `Tim Away Menang` | `Draw`"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"match result retrieved successfully\",\n  \"data\": {\n    \"match_id\": 1,\n    \"home_score\": 2,\n    \"away_score\": 1,\n    \"final_status\": \"Tim Home Menang\",\n    \"goals\": [\n      { \"player_id\": 1, \"player_name\": \"Budi Santoso\", \"team_name\": \"Garuda FC\", \"minute\": 23 },\n      { \"player_id\": 1, \"player_name\": \"Budi Santoso\", \"team_name\": \"Garuda FC\", \"minute\": 67 },\n      { \"player_id\": 5, \"player_name\": \"Andi Wijaya\", \"team_name\": \"Nusantara United\", \"minute\": 45 }\n    ]\n  }\n}"
+            },
+            {
+              "name": "404 Hasil belum dilaporkan",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"match result not found, result has not been reported yet\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Get All Match Reports",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/v1/reports/matches?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "reports", "matches"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Nomor halaman (default: 1)" },
+                { "key": "limit", "value": "20", "description": "Jumlah data per halaman (default: 20, max: 50)" }
+              ]
+            },
+            "description": "Ambil laporan semua pertandingan yang sudah selesai (`completed`) dengan pagination, diurutkan dari yang terbaru.\n\n**Query params:**\n- `page`: nomor halaman (default: 1)\n- `limit`: jumlah per halaman (default: 20, max: 50)"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"match reports retrieved successfully\",\n  \"data\": {\n    \"items\": [\n      {\n        \"match_id\": 1,\n        \"match_date\": \"2025-04-15\",\n        \"match_time\": \"19:00\",\n        \"home_team\": \"Garuda FC\",\n        \"away_team\": \"Nusantara United\",\n        \"home_score\": 2,\n        \"away_score\": 1,\n        \"match_status\": \"Tim Home Menang\",\n        \"top_scorers\": [\n          {\n            \"player_id\": 1,\n            \"player_name\": \"Budi Santoso\",\n            \"team_name\": \"Garuda FC\",\n            \"goal_count\": 2\n          }\n        ],\n        \"home_team_total_wins\": 3,\n        \"away_team_total_wins\": 1,\n        \"goals\": [\n          { \"player_id\": 1, \"player_name\": \"Budi Santoso\", \"team_name\": \"Garuda FC\", \"minute\": 23 },\n          { \"player_id\": 1, \"player_name\": \"Budi Santoso\", \"team_name\": \"Garuda FC\", \"minute\": 67 },\n          { \"player_id\": 5, \"player_name\": \"Andi Wijaya\", \"team_name\": \"Nusantara United\", \"minute\": 45 }\n        ]\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 20,\n      \"total\": 1,\n      \"total_pages\": 1,\n      \"has_next\": false,\n      \"has_prev\": false\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Match Report by ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{base_url}}/api/v1/reports/matches/1", "host": ["{{base_url}}"], "path": ["api", "v1", "reports", "matches", "1"] },
+            "description": "Ambil laporan lengkap satu pertandingan.\n\n**Isi laporan:**\n- Jadwal pertandingan (tanggal, waktu, tim)\n- Skor akhir\n- Status akhir: `Tim Home Menang` / `Tim Away Menang` / `Draw`\n- Pemain pencetak gol terbanyak (top scorers)\n- Akumulasi kemenangan tim home dari awal s.d. pertandingan ini\n- Akumulasi kemenangan tim away dari awal s.d. pertandingan ini\n- Detail semua gol (pemain + menit)"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"success\",\n  \"message\": \"match report retrieved successfully\",\n  \"data\": {\n    \"match_id\": 1,\n    \"match_date\": \"2025-04-15\",\n    \"match_time\": \"19:00\",\n    \"home_team\": \"Garuda FC\",\n    \"away_team\": \"Nusantara United\",\n    \"home_score\": 2,\n    \"away_score\": 1,\n    \"match_status\": \"Tim Home Menang\",\n    \"top_scorers\": [\n      {\n        \"player_id\": 1,\n        \"player_name\": \"Budi Santoso\",\n        \"team_name\": \"Garuda FC\",\n        \"goal_count\": 2\n      }\n    ],\n    \"home_team_total_wins\": 3,\n    \"away_team_total_wins\": 1,\n    \"goals\": [\n      { \"player_id\": 1, \"player_name\": \"Budi Santoso\", \"team_name\": \"Garuda FC\", \"minute\": 23 },\n      { \"player_id\": 1, \"player_name\": \"Budi Santoso\", \"team_name\": \"Garuda FC\", \"minute\": 67 },\n      { \"player_id\": 5, \"player_name\": \"Andi Wijaya\", \"team_name\": \"Nusantara United\", \"minute\": 45 }\n    ]\n  }\n}"
+            },
+            {
+              "name": "404 Hasil belum dilaporkan",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\n  \"status\": \"error\",\n  \"message\": \"match result not reported yet\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] },
+            "description": "Cek status server dan koneksi database. Tidak memerlukan autentikasi."
+          },
+          "response": [
+            {
+              "name": "200 Healthy",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"status\": \"healthy\",\n  \"timestamp\": \"2025-04-01T10:00:00Z\",\n  \"database\": \"connected\"\n}"
+            },
+            {
+              "name": "503 Database down",
+              "status": "Service Unavailable",
+              "code": 503,
+              "body": "{\n  \"status\": \"unhealthy\",\n  \"timestamp\": \"2025-04-01T10:00:00Z\",\n  \"database\": \"connection refused\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  }
+}

@@ -1,0 +1,3239 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>config: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">test-ayo/internal/config/config.go (0.0%)</option>
+				
+				<option value="file1">test-ayo/internal/domain/entities/match.go (100.0%)</option>
+				
+				<option value="file2">test-ayo/internal/handlers/auth_handler.go (93.3%)</option>
+				
+				<option value="file3">test-ayo/internal/handlers/match_handler.go (84.5%)</option>
+				
+				<option value="file4">test-ayo/internal/handlers/player_handler.go (79.5%)</option>
+				
+				<option value="file5">test-ayo/internal/handlers/report_handler.go (100.0%)</option>
+				
+				<option value="file6">test-ayo/internal/handlers/team_handler.go (89.7%)</option>
+				
+				<option value="file7">test-ayo/internal/middleware/auth.go (100.0%)</option>
+				
+				<option value="file8">test-ayo/internal/middleware/common.go (78.6%)</option>
+				
+				<option value="file9">test-ayo/internal/middleware/ratelimit.go (80.8%)</option>
+				
+				<option value="file10">test-ayo/internal/middleware/security.go (100.0%)</option>
+				
+				<option value="file11">test-ayo/internal/mocks/repositories.go (0.0%)</option>
+				
+				<option value="file12">test-ayo/internal/mocks/services.go (0.0%)</option>
+				
+				<option value="file13">test-ayo/internal/models/response.go (0.0%)</option>
+				
+				<option value="file14">test-ayo/internal/repositories/goal_repository.go (0.0%)</option>
+				
+				<option value="file15">test-ayo/internal/repositories/match_repository.go (0.0%)</option>
+				
+				<option value="file16">test-ayo/internal/repositories/player_repository.go (0.0%)</option>
+				
+				<option value="file17">test-ayo/internal/repositories/team_repository.go (0.0%)</option>
+				
+				<option value="file18">test-ayo/internal/repositories/user_repository.go (0.0%)</option>
+				
+				<option value="file19">test-ayo/internal/server/server.go (0.0%)</option>
+				
+				<option value="file20">test-ayo/internal/services/auth_service.go (88.4%)</option>
+				
+				<option value="file21">test-ayo/internal/services/match_service.go (73.4%)</option>
+				
+				<option value="file22">test-ayo/internal/services/player_service.go (87.0%)</option>
+				
+				<option value="file23">test-ayo/internal/services/report_service.go (82.9%)</option>
+				
+				<option value="file24">test-ayo/internal/services/team_service.go (88.6%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package config
+
+import (
+        "os"
+        "strconv"
+        "time"
+)
+
+type Config struct {
+        Server   ServerConfig
+        Database DatabaseConfig
+        JWT      JWTConfig
+}
+
+type ServerConfig struct {
+        Port         string
+        Env          string
+        ReadTimeout  time.Duration
+        WriteTimeout time.Duration
+        IdleTimeout  time.Duration
+}
+
+type DatabaseConfig struct {
+        Host         string
+        Port         string
+        User         string
+        Password     string
+        Name         string
+        MaxOpenConns int
+        MaxIdleConns int
+}
+
+type JWTConfig struct {
+        Secret     string
+        Expiration time.Duration
+}
+
+func Load() *Config <span class="cov0" title="0">{
+        return &amp;Config{
+                Server: ServerConfig{
+                        Port:         getEnv("SERVER_PORT", "8080"),
+                        Env:          getEnv("ENVIRONMENT", "development"),
+                        ReadTimeout:  getEnvAsDuration("READ_TIMEOUT", 30*time.Second),
+                        WriteTimeout: getEnvAsDuration("WRITE_TIMEOUT", 30*time.Second),
+                        IdleTimeout:  getEnvAsDuration("IDLE_TIMEOUT", 60*time.Second),
+                },
+                Database: DatabaseConfig{
+                        Host:         getEnv("DB_HOST", "localhost"),
+                        Port:         getEnv("DB_PORT", "5432"),
+                        User:         getEnv("DB_USER", "postgres"),
+                        Password:     getEnv("DB_PASSWORD", "password"),
+                        Name:         getEnv("DB_NAME", "football_db"),
+                        MaxOpenConns: getEnvAsInt("DB_MAX_OPEN_CONNS", 25),
+                        MaxIdleConns: getEnvAsInt("DB_MAX_IDLE_CONNS", 10),
+                },
+                JWT: JWTConfig{
+                        Secret:     getEnv("JWT_SECRET", "super-secret-jwt-key-change-in-production"),
+                        Expiration: getEnvAsDuration("JWT_EXPIRATION", 24*time.Hour),
+                },
+        }
+}</span>
+
+func getEnv(key, defaultValue string) string <span class="cov0" title="0">{
+        if value := os.Getenv(key); value != "" </span><span class="cov0" title="0">{
+                return value
+        }</span>
+        <span class="cov0" title="0">return defaultValue</span>
+}
+
+func getEnvAsInt(key string, defaultValue int) int <span class="cov0" title="0">{
+        if value := os.Getenv(key); value != "" </span><span class="cov0" title="0">{
+                if intValue, err := strconv.Atoi(value); err == nil </span><span class="cov0" title="0">{
+                        return intValue
+                }</span>
+        }
+        <span class="cov0" title="0">return defaultValue</span>
+}
+
+func getEnvAsDuration(key string, defaultValue time.Duration) time.Duration <span class="cov0" title="0">{
+        if value := os.Getenv(key); value != "" </span><span class="cov0" title="0">{
+                if d, err := time.ParseDuration(value); err == nil </span><span class="cov0" title="0">{
+                        return d
+                }</span>
+        }
+        <span class="cov0" title="0">return defaultValue</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package entities
+
+import (
+        "time"
+
+        "gorm.io/gorm"
+)
+
+// Match statuses
+const (
+        MatchStatusScheduled = "scheduled"
+        MatchStatusCompleted = "completed"
+)
+
+// Match result statuses
+const (
+        ResultHomeWin = "Tim Home Menang"
+        ResultAwayWin = "Tim Away Menang"
+        ResultDraw    = "Draw"
+)
+
+type Match struct {
+        ID         uint           `gorm:"primaryKey" json:"id"`
+        MatchDate  time.Time      `gorm:"not null" json:"match_date"`
+        HomeTeamID uint           `gorm:"not null" json:"home_team_id"`
+        HomeTeam   Team           `gorm:"foreignKey:HomeTeamID" json:"home_team,omitempty"`
+        AwayTeamID uint           `gorm:"not null" json:"away_team_id"`
+        AwayTeam   Team           `gorm:"foreignKey:AwayTeamID" json:"away_team,omitempty"`
+        Status     string         `gorm:"default:'scheduled'" json:"status"`
+        CreatedAt  time.Time      `json:"created_at"`
+        UpdatedAt  time.Time      `json:"updated_at"`
+        DeletedAt  gorm.DeletedAt `gorm:"index" json:"-"`
+}
+
+type MatchResult struct {
+        ID        uint      `gorm:"primaryKey" json:"id"`
+        MatchID   uint      `gorm:"uniqueIndex;not null" json:"match_id"`
+        HomeScore int       `gorm:"default:0" json:"home_score"`
+        AwayScore int       `gorm:"default:0" json:"away_score"`
+        CreatedAt time.Time `json:"created_at"`
+        UpdatedAt time.Time `json:"updated_at"`
+}
+
+func (r *MatchResult) FinalStatus() string <span class="cov8" title="1">{
+        switch </span>{
+        case r.HomeScore &gt; r.AwayScore:<span class="cov8" title="1">
+                return ResultHomeWin</span>
+        case r.AwayScore &gt; r.HomeScore:<span class="cov8" title="1">
+                return ResultAwayWin</span>
+        default:<span class="cov8" title="1">
+                return ResultDraw</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package handlers
+
+import (
+        "net/http"
+
+        "test-ayo/internal/models"
+        "test-ayo/internal/services"
+
+        "github.com/gin-gonic/gin"
+)
+
+type AuthHandler struct {
+        authService services.AuthService
+}
+
+func NewAuthHandler(authService services.AuthService) *AuthHandler <span class="cov8" title="1">{
+        return &amp;AuthHandler{authService: authService}
+}</span>
+
+// Register godoc
+// @Summary      Daftar admin baru
+// @Description  Mendaftarkan akun admin untuk mengakses API
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        body  body      models.RegisterRequest           true  "Data registrasi"
+// @Success      201   {object}  models.SwaggerRegisterResponse
+// @Failure      400   {object}  models.ErrorResponse
+// @Failure      409   {object}  models.ErrorResponse  "Email sudah terdaftar"
+// @Failure      500   {object}  models.ErrorResponse
+// @Router       /auth/register [post]
+func (h *AuthHandler) Register(c *gin.Context) <span class="cov8" title="1">{
+        var req models.RegisterRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">user, err := h.authService.Register(c.Request.Context(), req.Name, req.Email, req.Password)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "email already registered" </span><span class="cov8" title="1">{
+                        status = http.StatusConflict
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusCreated, models.Success("admin registered successfully", gin.H{
+                "id":    user.ID,
+                "name":  user.Name,
+                "email": user.Email,
+        }))</span>
+}
+
+// Login godoc
+// @Summary      Login
+// @Description  Login dengan email dan password, mendapatkan JWT token
+// @Tags         Auth
+// @Accept       json
+// @Produce      json
+// @Param        body  body      models.LoginRequest          true  "Kredensial login"
+// @Success      200   {object}  models.SwaggerLoginResponse
+// @Failure      400   {object}  models.ErrorResponse
+// @Failure      401   {object}  models.ErrorResponse
+// @Router       /auth/login [post]
+func (h *AuthHandler) Login(c *gin.Context) <span class="cov8" title="1">{
+        var req models.LoginRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">token, user, err := h.authService.Login(c.Request.Context(), req.Email, req.Password)
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusUnauthorized, models.Error(err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("login successful", models.AuthResponse{
+                Token: token,
+                User: gin.H{
+                        "id":    user.ID,
+                        "name":  user.Name,
+                        "email": user.Email,
+                },
+        }))</span>
+}
+
+// Logout godoc
+// @Summary      Logout
+// @Description  Invalidasi session JWT yang sedang aktif
+// @Tags         Auth
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200  {object}  models.SwaggerLogoutResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      500  {object}  models.ErrorResponse
+// @Router       /auth/logout [post]
+func (h *AuthHandler) Logout(c *gin.Context) <span class="cov8" title="1">{
+        sessionID, exists := c.Get("session_id")
+        if !exists </span><span class="cov0" title="0">{
+                c.JSON(http.StatusUnauthorized, models.Error("unauthorized"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">if err := h.authService.Logout(c.Request.Context(), sessionID.(uint)); err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusInternalServerError, models.Error("failed to logout"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("logout successful", nil))</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package handlers
+
+import (
+        "net/http"
+
+        "test-ayo/internal/domain/entities"
+        "test-ayo/internal/models"
+        "test-ayo/internal/services"
+
+        "github.com/gin-gonic/gin"
+)
+
+type MatchHandler struct {
+        matchService services.MatchService
+}
+
+func NewMatchHandler(matchService services.MatchService) *MatchHandler <span class="cov8" title="1">{
+        return &amp;MatchHandler{matchService: matchService}
+}</span>
+
+func toMatchScheduleResponse(m *entities.Match) *models.MatchScheduleResponse <span class="cov8" title="1">{
+        resp := &amp;models.MatchScheduleResponse{
+                ID:         m.ID,
+                MatchDate:  m.MatchDate.UTC().Format("2006-01-02"),
+                MatchTime:  m.MatchDate.UTC().Format("15:04"),
+                HomeTeamID: m.HomeTeamID,
+                AwayTeamID: m.AwayTeamID,
+                Status:     m.Status,
+                CreatedAt:  m.CreatedAt,
+                UpdatedAt:  m.UpdatedAt,
+        }
+        if m.HomeTeam.ID != 0 </span><span class="cov8" title="1">{
+                homeTeam := m.HomeTeam
+                resp.HomeTeam = &amp;homeTeam
+        }</span>
+        <span class="cov8" title="1">if m.AwayTeam.ID != 0 </span><span class="cov8" title="1">{
+                awayTeam := m.AwayTeam
+                resp.AwayTeam = &amp;awayTeam
+        }</span>
+        <span class="cov8" title="1">return resp</span>
+}
+
+// Create godoc
+// @Summary      Buat jadwal pertandingan
+// @Description  Membuat jadwal pertandingan baru antara dua tim
+// @Tags         Matches
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        body  body      models.CreateMatchRequest     true  "Data jadwal"
+// @Success      201   {object}  models.SwaggerMatchResponse
+// @Failure      400   {object}  models.ErrorResponse  "Data tidak valid atau tim sama"
+// @Failure      401   {object}  models.ErrorResponse
+// @Failure      404   {object}  models.ErrorResponse  "Tim tidak ditemukan"
+// @Failure      500   {object}  models.ErrorResponse
+// @Router       /matches [post]
+func (h *MatchHandler) Create(c *gin.Context) <span class="cov8" title="1">{
+        var req models.CreateMatchRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">match, err := h.matchService.Create(c.Request.Context(), &amp;req)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if containsSubstring(err.Error(), "not found") </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span> else<span class="cov8" title="1"> if containsSubstring(err.Error(), "invalid match_date") || containsSubstring(err.Error(), "must be different") </span><span class="cov8" title="1">{
+                        status = http.StatusBadRequest
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusCreated, models.Success("match scheduled successfully", toMatchScheduleResponse(match)))</span>
+}
+
+// GetAll godoc
+// @Summary      Ambil semua pertandingan
+// @Description  Mengembalikan daftar semua jadwal pertandingan
+// @Tags         Matches
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200  {object}  models.SwaggerMatchListResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      500  {object}  models.ErrorResponse
+// @Router       /matches [get]
+func (h *MatchHandler) GetAll(c *gin.Context) <span class="cov8" title="1">{
+        matches, err := h.matchService.GetAll(c.Request.Context())
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusInternalServerError, models.Error("failed to fetch matches"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">responses := make([]*models.MatchScheduleResponse, 0, len(matches))
+        for _, m := range matches </span><span class="cov8" title="1">{
+                responses = append(responses, toMatchScheduleResponse(m))
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("matches retrieved successfully", responses))</span>
+}
+
+// GetByID godoc
+// @Summary      Ambil pertandingan berdasarkan ID
+// @Description  Mengembalikan detail satu jadwal pertandingan
+// @Tags         Matches
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Match ID"
+// @Success      200  {object}  models.SwaggerMatchResponse
+// @Failure      400  {object}  models.ErrorResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      404  {object}  models.ErrorResponse
+// @Router       /matches/{id} [get]
+func (h *MatchHandler) GetByID(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid match ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">match, err := h.matchService.GetByID(c.Request.Context(), id)
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusNotFound, models.Error(err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("match retrieved successfully", toMatchScheduleResponse(match)))</span>
+}
+
+// Update godoc
+// @Summary      Update jadwal pertandingan
+// @Description  Memperbarui jadwal pertandingan. Tidak bisa mengubah pertandingan yang sudah completed.
+// @Tags         Matches
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id    path      int                           true  "Match ID"
+// @Param        body  body      models.UpdateMatchRequest     true  "Field yang ingin diupdate"
+// @Success      200   {object}  models.SwaggerMatchResponse
+// @Failure      400   {object}  models.ErrorResponse  "Match sudah completed"
+// @Failure      401   {object}  models.ErrorResponse
+// @Failure      404   {object}  models.ErrorResponse
+// @Failure      500   {object}  models.ErrorResponse
+// @Router       /matches/{id} [put]
+func (h *MatchHandler) Update(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid match ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">var req models.UpdateMatchRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">match, err := h.matchService.Update(c.Request.Context(), id, &amp;req)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if containsSubstring(err.Error(), "not found") </span><span class="cov0" title="0">{
+                        status = http.StatusNotFound
+                }</span> else<span class="cov8" title="1"> if containsSubstring(err.Error(), "cannot update") || containsSubstring(err.Error(), "invalid match_date") || containsSubstring(err.Error(), "must be different") </span><span class="cov8" title="1">{
+                        status = http.StatusBadRequest
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("match updated successfully", toMatchScheduleResponse(match)))</span>
+}
+
+// Delete godoc
+// @Summary      Hapus pertandingan
+// @Description  Soft delete jadwal pertandingan
+// @Tags         Matches
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Match ID"
+// @Success      200  {object}  models.SwaggerDeleteResponse
+// @Failure      400  {object}  models.ErrorResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      404  {object}  models.ErrorResponse
+// @Failure      500  {object}  models.ErrorResponse
+// @Router       /matches/{id} [delete]
+func (h *MatchHandler) Delete(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid match ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">if err := h.matchService.Delete(c.Request.Context(), id); err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "match not found" </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("match deleted successfully", nil))</span>
+}
+
+// ReportResult godoc
+// @Summary      Laporkan hasil pertandingan
+// @Description  Melaporkan hasil akhir pertandingan beserta detail gol. home_score harus sama dengan jumlah gol dari pemain tim home. Bisa di-report ulang untuk koreksi.
+// @Tags         Matches
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id    path      int                          true  "Match ID"
+// @Param        body  body      models.MatchResultRequest    true  "Hasil pertandingan"
+// @Success      200   {object}  models.SwaggerMatchResultResponse
+// @Failure      400   {object}  models.ErrorResponse  "Skor tidak konsisten atau pemain bukan dari tim ini"
+// @Failure      401   {object}  models.ErrorResponse
+// @Failure      404   {object}  models.ErrorResponse
+// @Failure      500   {object}  models.ErrorResponse
+// @Router       /matches/{id}/result [post]
+func (h *MatchHandler) ReportResult(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid match ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">var req models.MatchResultRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">result, err := h.matchService.ReportResult(c.Request.Context(), id, &amp;req)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if containsSubstring(err.Error(), "not found") </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span> else<span class="cov8" title="1"> if containsSubstring(err.Error(), "does not belong") || containsSubstring(err.Error(), "does not match") </span><span class="cov8" title="1">{
+                        status = http.StatusBadRequest
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("match result reported successfully", result))</span>
+}
+
+// GetResult godoc
+// @Summary      Ambil hasil pertandingan
+// @Description  Mengembalikan hasil akhir pertandingan beserta detail gol. final_status: Tim Home Menang | Tim Away Menang | Draw
+// @Tags         Matches
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Match ID"
+// @Success      200  {object}  models.SwaggerMatchResultResponse
+// @Failure      400  {object}  models.ErrorResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      404  {object}  models.ErrorResponse  "Hasil belum dilaporkan"
+// @Router       /matches/{id}/result [get]
+func (h *MatchHandler) GetResult(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid match ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">result, err := h.matchService.GetResult(c.Request.Context(), id)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusNotFound
+                c.JSON(status, models.Error(err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("match result retrieved successfully", result))</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package handlers
+
+import (
+        "net/http"
+
+        "test-ayo/internal/models"
+        "test-ayo/internal/services"
+
+        "github.com/gin-gonic/gin"
+)
+
+type PlayerHandler struct {
+        playerService services.PlayerService
+}
+
+func NewPlayerHandler(playerService services.PlayerService) *PlayerHandler <span class="cov8" title="1">{
+        return &amp;PlayerHandler{playerService: playerService}
+}</span>
+
+// Create godoc
+// @Summary      Tambah pemain ke tim
+// @Description  Menambahkan pemain baru ke tim tertentu. Posisi valid: penyerang, gelandang, bertahan, penjaga gawang.
+// @Tags         Players
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        team_id  path      int                            true  "Team ID"
+// @Param        body     body      models.CreatePlayerRequest     true  "Data pemain"
+// @Success      201      {object}  models.SwaggerPlayerResponse
+// @Failure      400      {object}  models.ErrorResponse  "Input tidak valid atau posisi salah"
+// @Failure      401      {object}  models.ErrorResponse
+// @Failure      404      {object}  models.ErrorResponse  "Tim tidak ditemukan"
+// @Failure      409      {object}  models.ErrorResponse  "Nomor punggung sudah dipakai"
+// @Failure      500      {object}  models.ErrorResponse
+// @Router       /teams/{team_id}/players [post]
+func (h *PlayerHandler) Create(c *gin.Context) <span class="cov8" title="1">{
+        teamID, err := parseUintParam(c, "team_id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid team ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">var req models.CreatePlayerRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">player, err := h.playerService.Create(c.Request.Context(), teamID, &amp;req)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "team not found" </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span> else<span class="cov8" title="1"> if containsSubstring(err.Error(), "already taken") </span><span class="cov8" title="1">{
+                        status = http.StatusConflict
+                }</span> else<span class="cov8" title="1"> if containsSubstring(err.Error(), "invalid position") </span><span class="cov8" title="1">{
+                        status = http.StatusBadRequest
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusCreated, models.Success("player created successfully", player))</span>
+}
+
+// GetByTeam godoc
+// @Summary      Semua pemain dalam tim
+// @Description  Mengembalikan daftar pemain aktif dalam satu tim
+// @Tags         Players
+// @Produce      json
+// @Security     BearerAuth
+// @Param        team_id  path      int  true  "Team ID"
+// @Success      200      {object}  models.SwaggerPlayerListResponse
+// @Failure      400      {object}  models.ErrorResponse
+// @Failure      401      {object}  models.ErrorResponse
+// @Failure      404      {object}  models.ErrorResponse
+// @Failure      500      {object}  models.ErrorResponse
+// @Router       /teams/{team_id}/players [get]
+func (h *PlayerHandler) GetByTeam(c *gin.Context) <span class="cov8" title="1">{
+        teamID, err := parseUintParam(c, "team_id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid team ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">players, err := h.playerService.GetByTeam(c.Request.Context(), teamID)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "team not found" </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("players retrieved successfully", players))</span>
+}
+
+// GetByID godoc
+// @Summary      Ambil pemain berdasarkan ID
+// @Description  Mengembalikan detail satu pemain
+// @Tags         Players
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Player ID"
+// @Success      200  {object}  models.SwaggerPlayerResponse
+// @Failure      400  {object}  models.ErrorResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      404  {object}  models.ErrorResponse
+// @Router       /players/{id} [get]
+func (h *PlayerHandler) GetByID(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid player ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">player, err := h.playerService.GetByID(c.Request.Context(), id)
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusNotFound, models.Error(err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("player retrieved successfully", player))</span>
+}
+
+// Update godoc
+// @Summary      Update pemain
+// @Description  Memperbarui data pemain. Semua field opsional. Tim tidak bisa diubah.
+// @Tags         Players
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id    path      int                            true  "Player ID"
+// @Param        body  body      models.UpdatePlayerRequest     true  "Field yang ingin diupdate"
+// @Success      200   {object}  models.SwaggerPlayerResponse
+// @Failure      400   {object}  models.ErrorResponse
+// @Failure      401   {object}  models.ErrorResponse
+// @Failure      404   {object}  models.ErrorResponse
+// @Failure      409   {object}  models.ErrorResponse
+// @Failure      500   {object}  models.ErrorResponse
+// @Router       /players/{id} [put]
+func (h *PlayerHandler) Update(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid player ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">var req models.UpdatePlayerRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">player, err := h.playerService.Update(c.Request.Context(), id, &amp;req)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "player not found" </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span> else<span class="cov0" title="0"> if containsSubstring(err.Error(), "already taken") </span><span class="cov0" title="0">{
+                        status = http.StatusConflict
+                }</span> else<span class="cov0" title="0"> if containsSubstring(err.Error(), "invalid position") </span><span class="cov0" title="0">{
+                        status = http.StatusBadRequest
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("player updated successfully", player))</span>
+}
+
+// Delete godoc
+// @Summary      Hapus pemain
+// @Description  Soft delete pemain berdasarkan ID
+// @Tags         Players
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Player ID"
+// @Success      200  {object}  models.SwaggerDeleteResponse
+// @Failure      400  {object}  models.ErrorResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      404  {object}  models.ErrorResponse
+// @Failure      500  {object}  models.ErrorResponse
+// @Router       /players/{id} [delete]
+func (h *PlayerHandler) Delete(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid player ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">if err := h.playerService.Delete(c.Request.Context(), id); err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "player not found" </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("player deleted successfully", nil))</span>
+}
+
+func containsSubstring(s, sub string) bool <span class="cov8" title="1">{
+        return len(s) &gt;= len(sub) &amp;&amp; (s == sub || len(s) &gt; 0 &amp;&amp; containsRune(s, sub))
+}</span>
+
+func containsRune(s, sub string) bool <span class="cov8" title="1">{
+        for i := 0; i &lt;= len(s)-len(sub); i++ </span><span class="cov8" title="1">{
+                if s[i:i+len(sub)] == sub </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package handlers
+
+import (
+        "net/http"
+
+        "test-ayo/internal/models"
+        "test-ayo/internal/services"
+
+        "github.com/gin-gonic/gin"
+)
+
+type ReportHandler struct {
+        reportService services.ReportService
+}
+
+func NewReportHandler(reportService services.ReportService) *ReportHandler <span class="cov8" title="1">{
+        return &amp;ReportHandler{reportService: reportService}
+}</span>
+
+// GetAll godoc
+// @Summary      Laporan semua pertandingan selesai
+// @Description  Mengembalikan laporan lengkap semua pertandingan dengan status completed, urut dari terbaru
+// @Tags         Reports
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200  {object}  models.SwaggerMatchReportListResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      500  {object}  models.ErrorResponse
+// @Router       /reports/matches [get]
+func (h *ReportHandler) GetAll(c *gin.Context) <span class="cov8" title="1">{
+        reports, err := h.reportService.GetMatchReports(c.Request.Context())
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusInternalServerError, models.Error("failed to fetch reports: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("match reports retrieved successfully", reports))</span>
+}
+
+// GetByMatchID godoc
+// @Summary      Laporan satu pertandingan
+// @Description  Mengembalikan laporan lengkap satu pertandingan termasuk top scorer, akumulasi kemenangan, dan detail gol
+// @Tags         Reports
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Match ID"
+// @Success      200  {object}  models.SwaggerMatchReportResponse
+// @Failure      400  {object}  models.ErrorResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      404  {object}  models.ErrorResponse  "Pertandingan tidak ditemukan atau hasil belum dilaporkan"
+// @Failure      500  {object}  models.ErrorResponse
+// @Router       /reports/matches/{id} [get]
+func (h *ReportHandler) GetByMatchID(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid match ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">report, err := h.reportService.GetMatchReport(c.Request.Context(), id)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "match not found" || err.Error() == "match result not reported yet" </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("match report retrieved successfully", report))</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package handlers
+
+import (
+        "net/http"
+        "strconv"
+
+        "test-ayo/internal/models"
+        "test-ayo/internal/services"
+
+        "github.com/gin-gonic/gin"
+)
+
+type TeamHandler struct {
+        teamService services.TeamService
+}
+
+func NewTeamHandler(teamService services.TeamService) *TeamHandler <span class="cov8" title="1">{
+        return &amp;TeamHandler{teamService: teamService}
+}</span>
+
+// Create godoc
+// @Summary      Buat tim baru
+// @Description  Membuat tim sepak bola baru
+// @Tags         Teams
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        body  body      models.CreateTeamRequest     true  "Data tim"
+// @Success      201   {object}  models.SwaggerTeamResponse
+// @Failure      400   {object}  models.ErrorResponse
+// @Failure      401   {object}  models.ErrorResponse
+// @Failure      409   {object}  models.ErrorResponse  "Nama tim sudah ada"
+// @Failure      500   {object}  models.ErrorResponse
+// @Router       /teams [post]
+func (h *TeamHandler) Create(c *gin.Context) <span class="cov8" title="1">{
+        var req models.CreateTeamRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">team, err := h.teamService.Create(c.Request.Context(), &amp;req)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "team name already exists" </span><span class="cov8" title="1">{
+                        status = http.StatusConflict
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusCreated, models.Success("team created successfully", team))</span>
+}
+
+// GetAll godoc
+// @Summary      Ambil semua tim
+// @Description  Mengembalikan daftar semua tim yang aktif
+// @Tags         Teams
+// @Produce      json
+// @Security     BearerAuth
+// @Success      200  {object}  models.SwaggerTeamListResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      500  {object}  models.ErrorResponse
+// @Router       /teams [get]
+func (h *TeamHandler) GetAll(c *gin.Context) <span class="cov8" title="1">{
+        teams, err := h.teamService.GetAll(c.Request.Context())
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusInternalServerError, models.Error("failed to fetch teams"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("teams retrieved successfully", teams))</span>
+}
+
+// GetByID godoc
+// @Summary      Ambil tim berdasarkan ID
+// @Description  Mengembalikan detail satu tim
+// @Tags         Teams
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Team ID"
+// @Success      200  {object}  models.SwaggerTeamResponse
+// @Failure      400  {object}  models.ErrorResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      404  {object}  models.ErrorResponse
+// @Router       /teams/{id} [get]
+func (h *TeamHandler) GetByID(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid team ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">team, err := h.teamService.GetByID(c.Request.Context(), id)
+        if err != nil </span><span class="cov8" title="1">{
+                c.JSON(http.StatusNotFound, models.Error(err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("team retrieved successfully", team))</span>
+}
+
+// Update godoc
+// @Summary      Update tim
+// @Description  Memperbarui data tim. Semua field opsional.
+// @Tags         Teams
+// @Accept       json
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id    path      int                          true  "Team ID"
+// @Param        body  body      models.UpdateTeamRequest     true  "Field yang ingin diupdate"
+// @Success      200   {object}  models.SwaggerTeamResponse
+// @Failure      400   {object}  models.ErrorResponse
+// @Failure      401   {object}  models.ErrorResponse
+// @Failure      404   {object}  models.ErrorResponse
+// @Failure      409   {object}  models.ErrorResponse
+// @Failure      500   {object}  models.ErrorResponse
+// @Router       /teams/{id} [put]
+func (h *TeamHandler) Update(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid team ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">var req models.UpdateTeamRequest
+        if err := c.ShouldBindJSON(&amp;req); err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid request: "+err.Error()))
+                return
+        }</span>
+
+        <span class="cov8" title="1">team, err := h.teamService.Update(c.Request.Context(), id, &amp;req)
+        if err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "team not found" </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span> else<span class="cov8" title="1"> if err.Error() == "team name already exists" </span><span class="cov8" title="1">{
+                        status = http.StatusConflict
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("team updated successfully", team))</span>
+}
+
+// Delete godoc
+// @Summary      Hapus tim
+// @Description  Soft delete tim berdasarkan ID
+// @Tags         Teams
+// @Produce      json
+// @Security     BearerAuth
+// @Param        id   path      int  true  "Team ID"
+// @Success      200  {object}  models.SwaggerDeleteResponse
+// @Failure      400  {object}  models.ErrorResponse
+// @Failure      401  {object}  models.ErrorResponse
+// @Failure      404  {object}  models.ErrorResponse
+// @Failure      500  {object}  models.ErrorResponse
+// @Router       /teams/{id} [delete]
+func (h *TeamHandler) Delete(c *gin.Context) <span class="cov8" title="1">{
+        id, err := parseUintParam(c, "id")
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusBadRequest, models.Error("invalid team ID"))
+                return
+        }</span>
+
+        <span class="cov8" title="1">if err := h.teamService.Delete(c.Request.Context(), id); err != nil </span><span class="cov8" title="1">{
+                status := http.StatusInternalServerError
+                if err.Error() == "team not found" </span><span class="cov8" title="1">{
+                        status = http.StatusNotFound
+                }</span>
+                <span class="cov8" title="1">c.JSON(status, models.Error(err.Error()))
+                return</span>
+        }
+
+        <span class="cov8" title="1">c.JSON(http.StatusOK, models.Success("team deleted successfully", nil))</span>
+}
+
+// parseUintParam parses a URL parameter as uint
+func parseUintParam(c *gin.Context, key string) (uint, error) <span class="cov8" title="1">{
+        val, err := strconv.ParseUint(c.Param(key), 10, 64)
+        return uint(val), err
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package middleware
+
+import (
+        "net/http"
+        "strings"
+
+        "test-ayo/internal/models"
+        "test-ayo/internal/services"
+
+        "github.com/gin-gonic/gin"
+)
+
+func AuthMiddleware(authService services.AuthService) gin.HandlerFunc <span class="cov8" title="1">{
+        return func(c *gin.Context) </span><span class="cov8" title="1">{
+                authHeader := c.GetHeader("Authorization")
+                if authHeader == "" </span><span class="cov8" title="1">{
+                        c.JSON(http.StatusUnauthorized, models.Error("authorization header required"))
+                        c.Abort()
+                        return
+                }</span>
+
+                <span class="cov8" title="1">if !strings.HasPrefix(authHeader, "Bearer ") </span><span class="cov8" title="1">{
+                        c.JSON(http.StatusUnauthorized, models.Error("authorization header must use Bearer scheme"))
+                        c.Abort()
+                        return
+                }</span>
+
+                <span class="cov8" title="1">tokenString := strings.TrimPrefix(authHeader, "Bearer ")
+                if tokenString == "" </span><span class="cov8" title="1">{
+                        c.JSON(http.StatusUnauthorized, models.Error("bearer token is empty"))
+                        c.Abort()
+                        return
+                }</span>
+
+                <span class="cov8" title="1">user, sessionID, err := authService.ValidateToken(c.Request.Context(), tokenString)
+                if err != nil </span><span class="cov8" title="1">{
+                        c.JSON(http.StatusUnauthorized, models.Error("invalid or expired token"))
+                        c.Abort()
+                        return
+                }</span>
+
+                <span class="cov8" title="1">c.Set("user", user)
+                c.Set("session_id", sessionID)
+                c.Next()</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package middleware
+
+import (
+        "fmt"
+        "net/http"
+        "os"
+        "time"
+
+        "github.com/gin-gonic/gin"
+)
+
+// Logger formats request logs
+func Logger() gin.HandlerFunc <span class="cov0" title="0">{
+        return gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string </span><span class="cov0" title="0">{
+                return fmt.Sprintf("[%s] %s \"%s %s %s\" %d %s\n",
+                        param.TimeStamp.Format(time.RFC3339),
+                        param.ClientIP,
+                        param.Method,
+                        param.Path,
+                        param.Request.Proto,
+                        param.StatusCode,
+                        param.Latency,
+                )
+        }</span>)
+}
+
+// CORS sets Cross-Origin Resource Sharing headers
+func CORS() gin.HandlerFunc <span class="cov8" title="1">{
+        allowedOrigin := os.Getenv("ALLOWED_ORIGIN")
+        if allowedOrigin == "" </span><span class="cov0" title="0">{
+                allowedOrigin = "http://localhost:3000"
+        }</span>
+        <span class="cov8" title="1">return func(c *gin.Context) </span><span class="cov8" title="1">{
+                c.Header("Access-Control-Allow-Origin", allowedOrigin)
+                c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+                c.Header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+                c.Header("Access-Control-Max-Age", "86400")
+
+                if c.Request.Method == "OPTIONS" </span><span class="cov8" title="1">{
+                        c.AbortWithStatus(http.StatusNoContent)
+                        return
+                }</span>
+                <span class="cov8" title="1">c.Next()</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package middleware
+
+import (
+        "net/http"
+        "sync"
+        "time"
+
+        "github.com/gin-gonic/gin"
+        "golang.org/x/time/rate"
+)
+
+type ipLimiter struct {
+        limiter  *rate.Limiter
+        lastSeen time.Time
+}
+
+type rateLimitStore struct {
+        mu       sync.Mutex
+        limiters map[string]*ipLimiter
+        rate     rate.Limit
+        burst    int
+}
+
+func newRateLimitStore(r rate.Limit, burst int) *rateLimitStore <span class="cov8" title="1">{
+        store := &amp;rateLimitStore{
+                limiters: make(map[string]*ipLimiter),
+                rate:     r,
+                burst:    burst,
+        }
+        go store.cleanup()
+        return store
+}</span>
+
+func (s *rateLimitStore) get(ip string) *rate.Limiter <span class="cov8" title="1">{
+        s.mu.Lock()
+        defer s.mu.Unlock()
+
+        if entry, exists := s.limiters[ip]; exists </span><span class="cov8" title="1">{
+                entry.lastSeen = time.Now()
+                return entry.limiter
+        }</span>
+
+        <span class="cov8" title="1">limiter := rate.NewLimiter(s.rate, s.burst)
+        s.limiters[ip] = &amp;ipLimiter{limiter: limiter, lastSeen: time.Now()}
+        return limiter</span>
+}
+
+func (s *rateLimitStore) cleanup() <span class="cov8" title="1">{
+        ticker := time.NewTicker(5 * time.Minute)
+        defer ticker.Stop()
+        for range ticker.C </span><span class="cov0" title="0">{
+                s.mu.Lock()
+                for ip, entry := range s.limiters </span><span class="cov0" title="0">{
+                        if time.Since(entry.lastSeen) &gt; 10*time.Minute </span><span class="cov0" title="0">{
+                                delete(s.limiters, ip)
+                        }</span>
+                }
+                <span class="cov0" title="0">s.mu.Unlock()</span>
+        }
+}
+
+// RateLimiter returns a per-IP rate limiting middleware.
+// r is the sustained request rate (requests/second); burst is the maximum burst size.
+// Clients exceeding the limit receive HTTP 429 Too Many Requests.
+func RateLimiter(r rate.Limit, burst int) gin.HandlerFunc <span class="cov8" title="1">{
+        store := newRateLimitStore(r, burst)
+        return func(c *gin.Context) </span><span class="cov8" title="1">{
+                ip := c.ClientIP()
+                if !store.get(ip).Allow() </span><span class="cov8" title="1">{
+                        c.AbortWithStatusJSON(http.StatusTooManyRequests, gin.H{
+                                "error": "too many requests, please slow down",
+                        })
+                        return
+                }</span>
+                <span class="cov8" title="1">c.Next()</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package middleware
+
+import (
+        "net/http"
+
+        "github.com/gin-gonic/gin"
+)
+
+// SecurityHeaders adds common security headers to all responses
+func SecurityHeaders() gin.HandlerFunc <span class="cov8" title="1">{
+        return func(c *gin.Context) </span><span class="cov8" title="1">{
+                c.Header("X-Content-Type-Options", "nosniff")
+                c.Header("X-Frame-Options", "DENY")
+                c.Header("X-XSS-Protection", "1; mode=block")
+                c.Header("Referrer-Policy", "strict-origin-when-cross-origin")
+                c.Next()
+        }</span>
+}
+
+// RequestSizeLimiter limits the maximum request body size
+func RequestSizeLimiter(maxBytes int64) gin.HandlerFunc <span class="cov8" title="1">{
+        return func(c *gin.Context) </span><span class="cov8" title="1">{
+                c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxBytes)
+                c.Next()
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package mocks
+
+import (
+        "context"
+        "time"
+
+        "test-ayo/internal/domain/entities"
+
+        "github.com/stretchr/testify/mock"
+)
+
+// ─── UserRepository Mock ──────────────────────────────────────────────────────
+
+type MockUserRepository struct {
+        mock.Mock
+}
+
+func (m *MockUserRepository) Create(ctx context.Context, user *entities.User) error <span class="cov0" title="0">{
+        args := m.Called(ctx, user)
+        return args.Error(0)
+}</span>
+
+func (m *MockUserRepository) FindByID(ctx context.Context, id uint) (*entities.User, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.User), args.Error(1)</span>
+}
+
+func (m *MockUserRepository) FindByEmail(ctx context.Context, email string) (*entities.User, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, email)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.User), args.Error(1)</span>
+}
+
+// ─── UserSessionRepository Mock ───────────────────────────────────────────────
+
+type MockUserSessionRepository struct {
+        mock.Mock
+}
+
+func (m *MockUserSessionRepository) Create(ctx context.Context, session *entities.UserSession) error <span class="cov0" title="0">{
+        args := m.Called(ctx, session)
+        return args.Error(0)
+}</span>
+
+func (m *MockUserSessionRepository) FindByID(ctx context.Context, id uint) (*entities.UserSession, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.UserSession), args.Error(1)</span>
+}
+
+func (m *MockUserSessionRepository) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        return args.Error(0)
+}</span>
+
+// ─── TeamRepository Mock ──────────────────────────────────────────────────────
+
+type MockTeamRepository struct {
+        mock.Mock
+}
+
+func (m *MockTeamRepository) Create(ctx context.Context, team *entities.Team) error <span class="cov0" title="0">{
+        args := m.Called(ctx, team)
+        return args.Error(0)
+}</span>
+
+func (m *MockTeamRepository) FindAll(ctx context.Context) ([]*entities.Team, error) <span class="cov0" title="0">{
+        args := m.Called(ctx)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*entities.Team), args.Error(1)</span>
+}
+
+func (m *MockTeamRepository) FindByID(ctx context.Context, id uint) (*entities.Team, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Team), args.Error(1)</span>
+}
+
+func (m *MockTeamRepository) FindByName(ctx context.Context, name string) (*entities.Team, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, name)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Team), args.Error(1)</span>
+}
+
+func (m *MockTeamRepository) Update(ctx context.Context, team *entities.Team) error <span class="cov0" title="0">{
+        args := m.Called(ctx, team)
+        return args.Error(0)
+}</span>
+
+func (m *MockTeamRepository) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        return args.Error(0)
+}</span>
+
+// ─── PlayerRepository Mock ────────────────────────────────────────────────────
+
+type MockPlayerRepository struct {
+        mock.Mock
+}
+
+func (m *MockPlayerRepository) Create(ctx context.Context, player *entities.Player) error <span class="cov0" title="0">{
+        args := m.Called(ctx, player)
+        return args.Error(0)
+}</span>
+
+func (m *MockPlayerRepository) FindByTeamID(ctx context.Context, teamID uint) ([]*entities.Player, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, teamID)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*entities.Player), args.Error(1)</span>
+}
+
+func (m *MockPlayerRepository) FindByID(ctx context.Context, id uint) (*entities.Player, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Player), args.Error(1)</span>
+}
+
+func (m *MockPlayerRepository) FindByTeamAndJersey(ctx context.Context, teamID uint, jerseyNumber int, excludeID uint) (*entities.Player, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, teamID, jerseyNumber, excludeID)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Player), args.Error(1)</span>
+}
+
+func (m *MockPlayerRepository) Update(ctx context.Context, player *entities.Player) error <span class="cov0" title="0">{
+        args := m.Called(ctx, player)
+        return args.Error(0)
+}</span>
+
+func (m *MockPlayerRepository) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        return args.Error(0)
+}</span>
+
+// ─── MatchRepository Mock ─────────────────────────────────────────────────────
+
+type MockMatchRepository struct {
+        mock.Mock
+}
+
+func (m *MockMatchRepository) Create(ctx context.Context, match *entities.Match) error <span class="cov0" title="0">{
+        args := m.Called(ctx, match)
+        return args.Error(0)
+}</span>
+
+func (m *MockMatchRepository) FindAll(ctx context.Context) ([]*entities.Match, error) <span class="cov0" title="0">{
+        args := m.Called(ctx)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*entities.Match), args.Error(1)</span>
+}
+
+func (m *MockMatchRepository) FindByID(ctx context.Context, id uint) (*entities.Match, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Match), args.Error(1)</span>
+}
+
+func (m *MockMatchRepository) FindCompletedWithResults(ctx context.Context) ([]*entities.Match, error) <span class="cov0" title="0">{
+        args := m.Called(ctx)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*entities.Match), args.Error(1)</span>
+}
+
+func (m *MockMatchRepository) Update(ctx context.Context, match *entities.Match) error <span class="cov0" title="0">{
+        args := m.Called(ctx, match)
+        return args.Error(0)
+}</span>
+
+func (m *MockMatchRepository) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        return args.Error(0)
+}</span>
+
+func (m *MockMatchRepository) CreateResult(ctx context.Context, result *entities.MatchResult) error <span class="cov0" title="0">{
+        args := m.Called(ctx, result)
+        return args.Error(0)
+}</span>
+
+func (m *MockMatchRepository) GetResultByMatchID(ctx context.Context, matchID uint) (*entities.MatchResult, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, matchID)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.MatchResult), args.Error(1)</span>
+}
+
+func (m *MockMatchRepository) UpdateResult(ctx context.Context, result *entities.MatchResult) error <span class="cov0" title="0">{
+        args := m.Called(ctx, result)
+        return args.Error(0)
+}</span>
+
+func (m *MockMatchRepository) CountTeamWins(ctx context.Context, teamID uint, upToDate time.Time) (int64, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, teamID, upToDate)
+        return args.Get(0).(int64), args.Error(1)
+}</span>
+
+// ─── GoalRepository Mock ──────────────────────────────────────────────────────
+
+type MockGoalRepository struct {
+        mock.Mock
+}
+
+func (m *MockGoalRepository) CreateBatch(ctx context.Context, goals []*entities.Goal) error <span class="cov0" title="0">{
+        args := m.Called(ctx, goals)
+        return args.Error(0)
+}</span>
+
+func (m *MockGoalRepository) FindByMatchID(ctx context.Context, matchID uint) ([]*entities.Goal, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, matchID)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*entities.Goal), args.Error(1)</span>
+}
+
+func (m *MockGoalRepository) GetTopScorersByMatch(ctx context.Context, matchID uint) ([]entities.GoalStats, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, matchID)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]entities.GoalStats), args.Error(1)</span>
+}
+
+func (m *MockGoalRepository) SoftDeleteByMatchID(ctx context.Context, matchID uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, matchID)
+        return args.Error(0)
+}</span>
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package mocks
+
+import (
+        "context"
+
+        "test-ayo/internal/domain/entities"
+        "test-ayo/internal/models"
+
+        "github.com/stretchr/testify/mock"
+)
+
+// ─── AuthService Mock ─────────────────────────────────────────────────────────
+
+type MockAuthService struct {
+        mock.Mock
+}
+
+func (m *MockAuthService) Register(ctx context.Context, name, email, password string) (*entities.User, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, name, email, password)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.User), args.Error(1)</span>
+}
+
+func (m *MockAuthService) Login(ctx context.Context, email, password string) (string, *entities.User, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, email, password)
+        token, _ := args.Get(0).(string)
+        if args.Get(1) == nil </span><span class="cov0" title="0">{
+                return token, nil, args.Error(2)
+        }</span>
+        <span class="cov0" title="0">return token, args.Get(1).(*entities.User), args.Error(2)</span>
+}
+
+func (m *MockAuthService) ValidateToken(ctx context.Context, tokenString string) (*entities.User, uint, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, tokenString)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, 0, args.Error(2)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.User), args.Get(1).(uint), args.Error(2)</span>
+}
+
+func (m *MockAuthService) Logout(ctx context.Context, sessionID uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, sessionID)
+        return args.Error(0)
+}</span>
+
+// ─── TeamService Mock ─────────────────────────────────────────────────────────
+
+type MockTeamService struct {
+        mock.Mock
+}
+
+func (m *MockTeamService) Create(ctx context.Context, req *models.CreateTeamRequest) (*entities.Team, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, req)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Team), args.Error(1)</span>
+}
+
+func (m *MockTeamService) GetAll(ctx context.Context) ([]*entities.Team, error) <span class="cov0" title="0">{
+        args := m.Called(ctx)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*entities.Team), args.Error(1)</span>
+}
+
+func (m *MockTeamService) GetByID(ctx context.Context, id uint) (*entities.Team, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Team), args.Error(1)</span>
+}
+
+func (m *MockTeamService) Update(ctx context.Context, id uint, req *models.UpdateTeamRequest) (*entities.Team, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id, req)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Team), args.Error(1)</span>
+}
+
+func (m *MockTeamService) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        return args.Error(0)
+}</span>
+
+// ─── PlayerService Mock ───────────────────────────────────────────────────────
+
+type MockPlayerService struct {
+        mock.Mock
+}
+
+func (m *MockPlayerService) Create(ctx context.Context, teamID uint, req *models.CreatePlayerRequest) (*entities.Player, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, teamID, req)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Player), args.Error(1)</span>
+}
+
+func (m *MockPlayerService) GetByTeam(ctx context.Context, teamID uint) ([]*entities.Player, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, teamID)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*entities.Player), args.Error(1)</span>
+}
+
+func (m *MockPlayerService) GetByID(ctx context.Context, id uint) (*entities.Player, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Player), args.Error(1)</span>
+}
+
+func (m *MockPlayerService) Update(ctx context.Context, id uint, req *models.UpdatePlayerRequest) (*entities.Player, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id, req)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Player), args.Error(1)</span>
+}
+
+func (m *MockPlayerService) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        return args.Error(0)
+}</span>
+
+// ─── MatchService Mock ────────────────────────────────────────────────────────
+
+type MockMatchService struct {
+        mock.Mock
+}
+
+func (m *MockMatchService) Create(ctx context.Context, req *models.CreateMatchRequest) (*entities.Match, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, req)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Match), args.Error(1)</span>
+}
+
+func (m *MockMatchService) GetAll(ctx context.Context) ([]*entities.Match, error) <span class="cov0" title="0">{
+        args := m.Called(ctx)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*entities.Match), args.Error(1)</span>
+}
+
+func (m *MockMatchService) GetByID(ctx context.Context, id uint) (*entities.Match, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Match), args.Error(1)</span>
+}
+
+func (m *MockMatchService) Update(ctx context.Context, id uint, req *models.UpdateMatchRequest) (*entities.Match, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, id, req)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*entities.Match), args.Error(1)</span>
+}
+
+func (m *MockMatchService) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        args := m.Called(ctx, id)
+        return args.Error(0)
+}</span>
+
+func (m *MockMatchService) ReportResult(ctx context.Context, matchID uint, req *models.MatchResultRequest) (*models.MatchResultResponse, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, matchID, req)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*models.MatchResultResponse), args.Error(1)</span>
+}
+
+func (m *MockMatchService) GetResult(ctx context.Context, matchID uint) (*models.MatchResultResponse, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, matchID)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*models.MatchResultResponse), args.Error(1)</span>
+}
+
+// ─── ReportService Mock ───────────────────────────────────────────────────────
+
+type MockReportService struct {
+        mock.Mock
+}
+
+func (m *MockReportService) GetMatchReports(ctx context.Context) ([]*models.MatchReportResponse, error) <span class="cov0" title="0">{
+        args := m.Called(ctx)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).([]*models.MatchReportResponse), args.Error(1)</span>
+}
+
+func (m *MockReportService) GetMatchReport(ctx context.Context, matchID uint) (*models.MatchReportResponse, error) <span class="cov0" title="0">{
+        args := m.Called(ctx, matchID)
+        if args.Get(0) == nil </span><span class="cov0" title="0">{
+                return nil, args.Error(1)
+        }</span>
+        <span class="cov0" title="0">return args.Get(0).(*models.MatchReportResponse), args.Error(1)</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package models
+
+import (
+        "time"
+
+        "test-ayo/internal/domain/entities"
+)
+
+// ─── Generic Response ─────────────────────────────────────────────────────────
+
+type Response struct {
+        Status  string      `json:"status"`
+        Message string      `json:"message"`
+        Data    interface{} `json:"data,omitempty"`
+}
+
+func Success(message string, data interface{}) Response <span class="cov0" title="0">{
+        return Response{Status: "success", Message: message, Data: data}
+}</span>
+
+func Error(message string) Response <span class="cov0" title="0">{
+        return Response{Status: "error", Message: message}
+}</span>
+
+// ─── Auth Responses ───────────────────────────────────────────────────────────
+
+type AuthResponse struct {
+        Token string      `json:"token"`
+        User  interface{} `json:"user"`
+}
+
+// ─── Match Schedule Response ──────────────────────────────────────────────────
+
+type MatchScheduleResponse struct {
+        ID         uint           `json:"id"`
+        MatchDate  string         `json:"match_date"` // "2025-04-01"
+        MatchTime  string         `json:"match_time"` // "19:00"
+        HomeTeamID uint           `json:"home_team_id"`
+        HomeTeam   *entities.Team `json:"home_team,omitempty"`
+        AwayTeamID uint           `json:"away_team_id"`
+        AwayTeam   *entities.Team `json:"away_team,omitempty"`
+        Status     string         `json:"status"`
+        CreatedAt  time.Time      `json:"created_at"`
+        UpdatedAt  time.Time      `json:"updated_at"`
+}
+
+// ─── Match Result Response ────────────────────────────────────────────────────
+
+type MatchResultResponse struct {
+        MatchID     uint           `json:"match_id"`
+        HomeScore   int            `json:"home_score"`
+        AwayScore   int            `json:"away_score"`
+        FinalStatus string         `json:"final_status"`
+        Goals       []GoalResponse `json:"goals"`
+        CreatedAt   time.Time      `json:"created_at"`
+        UpdatedAt   time.Time      `json:"updated_at"`
+}
+
+// ─── Report Response ──────────────────────────────────────────────────────────
+
+type GoalResponse struct {
+        PlayerID   uint   `json:"player_id"`
+        PlayerName string `json:"player_name"`
+        TeamName   string `json:"team_name"`
+        Minute     int    `json:"minute"`
+}
+
+type TopScorerResponse struct {
+        PlayerID   uint   `json:"player_id"`
+        PlayerName string `json:"player_name"`
+        TeamName   string `json:"team_name"`
+        GoalCount  int64  `json:"goal_count"`
+}
+
+type MatchReportResponse struct {
+        MatchID           uint                `json:"match_id"`
+        MatchDate         string              `json:"match_date"` // "2025-04-01"
+        MatchTime         string              `json:"match_time"` // "19:00"
+        HomeTeam          string              `json:"home_team"`
+        AwayTeam          string              `json:"away_team"`
+        HomeScore         int                 `json:"home_score"`
+        AwayScore         int                 `json:"away_score"`
+        MatchStatus       string              `json:"match_status"`
+        TopScorers        []TopScorerResponse `json:"top_scorers"`
+        HomeTeamTotalWins int64               `json:"home_team_total_wins"`
+        AwayTeamTotalWins int64               `json:"away_team_total_wins"`
+        Goals             []GoalResponse      `json:"goals"`
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package repositories
+
+import (
+        "context"
+
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+
+        "gorm.io/gorm"
+)
+
+type goalRepository struct {
+        db *gorm.DB
+}
+
+func NewGoalRepository(db *gorm.DB) domainrepo.GoalRepository <span class="cov0" title="0">{
+        return &amp;goalRepository{db: db}
+}</span>
+
+func (r *goalRepository) CreateBatch(ctx context.Context, goals []*entities.Goal) error <span class="cov0" title="0">{
+        if len(goals) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">return r.db.WithContext(ctx).Create(&amp;goals).Error</span>
+}
+
+func (r *goalRepository) FindByMatchID(ctx context.Context, matchID uint) ([]*entities.Goal, error) <span class="cov0" title="0">{
+        var goals []*entities.Goal
+        err := r.db.WithContext(ctx).
+                Preload("Player").
+                Preload("Player.Team").
+                Where("match_id = ?", matchID).
+                Order("minute ASC").
+                Find(&amp;goals).Error
+        return goals, err
+}</span>
+
+func (r *goalRepository) GetTopScorersByMatch(ctx context.Context, matchID uint) ([]entities.GoalStats, error) <span class="cov0" title="0">{
+        type rawResult struct {
+                PlayerID   uint
+                PlayerName string
+                TeamName   string
+                GoalCount  int64
+        }
+
+        var rawResults []rawResult
+        err := r.db.WithContext(ctx).
+                Model(&amp;entities.Goal{}).
+                Select("goals.player_id, players.name as player_name, teams.name as team_name, COUNT(*) as goal_count").
+                Joins("JOIN players ON players.id = goals.player_id AND players.deleted_at IS NULL").
+                Joins("JOIN teams ON teams.id = players.team_id AND teams.deleted_at IS NULL").
+                Where("goals.match_id = ? AND goals.deleted_at IS NULL", matchID).
+                Group("goals.player_id, players.name, teams.name").
+                Order("goal_count DESC").
+                Scan(&amp;rawResults).Error
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">stats := make([]entities.GoalStats, len(rawResults))
+        for i, r := range rawResults </span><span class="cov0" title="0">{
+                stats[i] = entities.GoalStats{
+                        PlayerID:   r.PlayerID,
+                        PlayerName: r.PlayerName,
+                        TeamName:   r.TeamName,
+                        GoalCount:  r.GoalCount,
+                }
+        }</span>
+        <span class="cov0" title="0">return stats, nil</span>
+}
+
+func (r *goalRepository) SoftDeleteByMatchID(ctx context.Context, matchID uint) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).
+                Where("match_id = ?", matchID).
+                Delete(&amp;entities.Goal{}).Error
+}</span>
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package repositories
+
+import (
+        "context"
+        "time"
+
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+
+        "gorm.io/gorm"
+)
+
+type matchRepository struct {
+        db *gorm.DB
+}
+
+func NewMatchRepository(db *gorm.DB) domainrepo.MatchRepository <span class="cov0" title="0">{
+        return &amp;matchRepository{db: db}
+}</span>
+
+func (r *matchRepository) Create(ctx context.Context, match *entities.Match) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Create(match).Error
+}</span>
+
+func (r *matchRepository) FindAll(ctx context.Context) ([]*entities.Match, error) <span class="cov0" title="0">{
+        var matches []*entities.Match
+        err := r.db.WithContext(ctx).
+                Preload("HomeTeam").
+                Preload("AwayTeam").
+                Order("match_date DESC").
+                Find(&amp;matches).Error
+        return matches, err
+}</span>
+
+func (r *matchRepository) FindByID(ctx context.Context, id uint) (*entities.Match, error) <span class="cov0" title="0">{
+        var match entities.Match
+        err := r.db.WithContext(ctx).
+                Preload("HomeTeam").
+                Preload("AwayTeam").
+                First(&amp;match, id).Error
+        return &amp;match, err
+}</span>
+
+func (r *matchRepository) FindCompletedWithResults(ctx context.Context) ([]*entities.Match, error) <span class="cov0" title="0">{
+        var matches []*entities.Match
+        err := r.db.WithContext(ctx).
+                Preload("HomeTeam").
+                Preload("AwayTeam").
+                Where("status = ?", entities.MatchStatusCompleted).
+                Order("match_date DESC").
+                Find(&amp;matches).Error
+        return matches, err
+}</span>
+
+func (r *matchRepository) Update(ctx context.Context, match *entities.Match) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Save(match).Error
+}</span>
+
+func (r *matchRepository) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Delete(&amp;entities.Match{}, id).Error
+}</span>
+
+func (r *matchRepository) CreateResult(ctx context.Context, result *entities.MatchResult) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Create(result).Error
+}</span>
+
+func (r *matchRepository) GetResultByMatchID(ctx context.Context, matchID uint) (*entities.MatchResult, error) <span class="cov0" title="0">{
+        var result entities.MatchResult
+        err := r.db.WithContext(ctx).Where("match_id = ?", matchID).First(&amp;result).Error
+        return &amp;result, err
+}</span>
+
+func (r *matchRepository) UpdateResult(ctx context.Context, result *entities.MatchResult) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Save(result).Error
+}</span>
+
+// CountTeamWins counts total wins for a team (as home or away) up to the given date.
+func (r *matchRepository) CountTeamWins(ctx context.Context, teamID uint, upToDate time.Time) (int64, error) <span class="cov0" title="0">{
+        var count int64
+        err := r.db.WithContext(ctx).
+                Model(&amp;entities.Match{}).
+                Joins("JOIN match_results ON match_results.match_id = matches.id").
+                Where("matches.deleted_at IS NULL").
+                Where("matches.status = ?", entities.MatchStatusCompleted).
+                Where("matches.match_date &lt;= ?", upToDate).
+                Where(
+                        "(matches.home_team_id = ? AND match_results.home_score &gt; match_results.away_score) OR "+
+                                "(matches.away_team_id = ? AND match_results.away_score &gt; match_results.home_score)",
+                        teamID, teamID,
+                ).
+                Count(&amp;count).Error
+        return count, err
+}</span>
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package repositories
+
+import (
+        "context"
+
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+
+        "gorm.io/gorm"
+)
+
+type playerRepository struct {
+        db *gorm.DB
+}
+
+func NewPlayerRepository(db *gorm.DB) domainrepo.PlayerRepository <span class="cov0" title="0">{
+        return &amp;playerRepository{db: db}
+}</span>
+
+func (r *playerRepository) Create(ctx context.Context, player *entities.Player) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Create(player).Error
+}</span>
+
+func (r *playerRepository) FindByTeamID(ctx context.Context, teamID uint) ([]*entities.Player, error) <span class="cov0" title="0">{
+        var players []*entities.Player
+        err := r.db.WithContext(ctx).
+                Preload("Team").
+                Where("team_id = ?", teamID).
+                Find(&amp;players).Error
+        return players, err
+}</span>
+
+func (r *playerRepository) FindByID(ctx context.Context, id uint) (*entities.Player, error) <span class="cov0" title="0">{
+        var player entities.Player
+        err := r.db.WithContext(ctx).Preload("Team").First(&amp;player, id).Error
+        return &amp;player, err
+}</span>
+
+func (r *playerRepository) FindByTeamAndJersey(ctx context.Context, teamID uint, jerseyNumber int, excludeID uint) (*entities.Player, error) <span class="cov0" title="0">{
+        var player entities.Player
+        query := r.db.WithContext(ctx).
+                Where("team_id = ? AND jersey_number = ?", teamID, jerseyNumber)
+
+        if excludeID &gt; 0 </span><span class="cov0" title="0">{
+                query = query.Where("id &lt;&gt; ?", excludeID)
+        }</span>
+
+        <span class="cov0" title="0">err := query.First(&amp;player).Error
+        return &amp;player, err</span>
+}
+
+func (r *playerRepository) Update(ctx context.Context, player *entities.Player) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Save(player).Error
+}</span>
+
+func (r *playerRepository) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Delete(&amp;entities.Player{}, id).Error
+}</span>
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package repositories
+
+import (
+        "context"
+
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+
+        "gorm.io/gorm"
+)
+
+type teamRepository struct {
+        db *gorm.DB
+}
+
+func NewTeamRepository(db *gorm.DB) domainrepo.TeamRepository <span class="cov0" title="0">{
+        return &amp;teamRepository{db: db}
+}</span>
+
+func (r *teamRepository) Create(ctx context.Context, team *entities.Team) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Create(team).Error
+}</span>
+
+func (r *teamRepository) FindAll(ctx context.Context) ([]*entities.Team, error) <span class="cov0" title="0">{
+        var teams []*entities.Team
+        err := r.db.WithContext(ctx).Find(&amp;teams).Error
+        return teams, err
+}</span>
+
+func (r *teamRepository) FindByID(ctx context.Context, id uint) (*entities.Team, error) <span class="cov0" title="0">{
+        var team entities.Team
+        err := r.db.WithContext(ctx).First(&amp;team, id).Error
+        return &amp;team, err
+}</span>
+
+func (r *teamRepository) FindByName(ctx context.Context, name string) (*entities.Team, error) <span class="cov0" title="0">{
+        var team entities.Team
+        err := r.db.WithContext(ctx).Where("name = ?", name).First(&amp;team).Error
+        return &amp;team, err
+}</span>
+
+func (r *teamRepository) Update(ctx context.Context, team *entities.Team) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Save(team).Error
+}</span>
+
+func (r *teamRepository) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Delete(&amp;entities.Team{}, id).Error
+}</span>
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">package repositories
+
+import (
+        "context"
+
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+
+        "gorm.io/gorm"
+)
+
+type userRepository struct {
+        db *gorm.DB
+}
+
+func NewUserRepository(db *gorm.DB) domainrepo.UserRepository <span class="cov0" title="0">{
+        return &amp;userRepository{db: db}
+}</span>
+
+func (r *userRepository) Create(ctx context.Context, user *entities.User) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Create(user).Error
+}</span>
+
+func (r *userRepository) FindByID(ctx context.Context, id uint) (*entities.User, error) <span class="cov0" title="0">{
+        var user entities.User
+        err := r.db.WithContext(ctx).First(&amp;user, id).Error
+        return &amp;user, err
+}</span>
+
+func (r *userRepository) FindByEmail(ctx context.Context, email string) (*entities.User, error) <span class="cov0" title="0">{
+        var user entities.User
+        err := r.db.WithContext(ctx).Where("email = ?", email).First(&amp;user).Error
+        return &amp;user, err
+}</span>
+
+// -------------------------------------------------------
+
+type userSessionRepository struct {
+        db *gorm.DB
+}
+
+func NewUserSessionRepository(db *gorm.DB) domainrepo.UserSessionRepository <span class="cov0" title="0">{
+        return &amp;userSessionRepository{db: db}
+}</span>
+
+func (r *userSessionRepository) Create(ctx context.Context, session *entities.UserSession) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Create(session).Error
+}</span>
+
+func (r *userSessionRepository) FindByID(ctx context.Context, id uint) (*entities.UserSession, error) <span class="cov0" title="0">{
+        var session entities.UserSession
+        err := r.db.WithContext(ctx).First(&amp;session, id).Error
+        return &amp;session, err
+}</span>
+
+func (r *userSessionRepository) Delete(ctx context.Context, id uint) error <span class="cov0" title="0">{
+        return r.db.WithContext(ctx).Delete(&amp;entities.UserSession{}, id).Error
+}</span>
+</pre>
+		
+		<pre class="file" id="file19" style="display: none">package server
+
+import (
+        "context"
+        "fmt"
+        "log"
+        "net/http"
+        "time"
+
+        "test-ayo/internal/config"
+        "test-ayo/internal/handlers"
+        "test-ayo/internal/middleware"
+        "test-ayo/internal/repositories"
+        "test-ayo/internal/services"
+        "test-ayo/pkg/database"
+
+        "github.com/gin-gonic/gin"
+        swaggerFiles "github.com/swaggo/files"
+        ginSwagger "github.com/swaggo/gin-swagger"
+)
+
+type Server struct {
+        cfg    *config.Config
+        router *gin.Engine
+        http   *http.Server
+        db     *database.DB
+}
+
+func NewServer(cfg *config.Config) *Server <span class="cov0" title="0">{
+        return &amp;Server{cfg: cfg}
+}</span>
+
+func (s *Server) Start() error <span class="cov0" title="0">{
+        db, err := database.NewDatabase(&amp;s.cfg.Database, s.cfg.Server.Env)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("database init failed: %w", err)
+        }</span>
+        <span class="cov0" title="0">s.db = db
+
+        s.setupRouter()
+
+        s.http = &amp;http.Server{
+                Addr:         ":" + s.cfg.Server.Port,
+                Handler:      s.router,
+                ReadTimeout:  s.cfg.Server.ReadTimeout,
+                WriteTimeout: s.cfg.Server.WriteTimeout,
+                IdleTimeout:  s.cfg.Server.IdleTimeout,
+        }
+
+        log.Printf("Server starting on port %s", s.cfg.Server.Port)
+        return s.http.ListenAndServe()</span>
+}
+
+func (s *Server) Shutdown() error <span class="cov0" title="0">{
+        ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+        defer cancel()
+
+        if s.http != nil </span><span class="cov0" title="0">{
+                if err := s.http.Shutdown(ctx); err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+
+        <span class="cov0" title="0">if s.db != nil </span><span class="cov0" title="0">{
+                return s.db.Close()
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+func (s *Server) setupRouter() <span class="cov0" title="0">{
+        if s.cfg.Server.Env == "production" </span><span class="cov0" title="0">{
+                gin.SetMode(gin.ReleaseMode)
+        }</span>
+
+        <span class="cov0" title="0">r := gin.New()
+        r.Use(gin.Recovery())
+        r.Use(middleware.Logger())
+        r.Use(middleware.CORS())
+        r.Use(middleware.SecurityHeaders())
+        r.Use(middleware.RequestSizeLimiter(5 &lt;&lt; 20)) // 5MB limit
+        r.Use(middleware.RateLimiter(10, 30))         // 10 req/s per IP, burst 30
+
+        // ─── Dependency Injection ──────────────────────────────────────────────
+        gormDB := s.db.DB
+
+        userRepo := repositories.NewUserRepository(gormDB)
+        sessionRepo := repositories.NewUserSessionRepository(gormDB)
+        teamRepo := repositories.NewTeamRepository(gormDB)
+        playerRepo := repositories.NewPlayerRepository(gormDB)
+        matchRepo := repositories.NewMatchRepository(gormDB)
+        goalRepo := repositories.NewGoalRepository(gormDB)
+
+        authSvc := services.NewAuthService(userRepo, sessionRepo, s.cfg)
+        teamSvc := services.NewTeamService(teamRepo)
+        playerSvc := services.NewPlayerService(playerRepo, teamRepo)
+        matchSvc := services.NewMatchService(matchRepo, teamRepo, playerRepo, goalRepo)
+        reportSvc := services.NewReportService(matchRepo, goalRepo)
+
+        authH := handlers.NewAuthHandler(authSvc)
+        teamH := handlers.NewTeamHandler(teamSvc)
+        playerH := handlers.NewPlayerHandler(playerSvc)
+        matchH := handlers.NewMatchHandler(matchSvc)
+        reportH := handlers.NewReportHandler(reportSvc)
+
+        // ─── Routes ───────────────────────────────────────────────────────────
+        r.GET("/health", s.healthCheck)
+
+        api := r.Group("/api/v1")
+        </span><span class="cov0" title="0">{
+                // Auth (public)
+                auth := api.Group("/auth")
+                </span><span class="cov0" title="0">{
+                        auth.POST("/register", authH.Register)
+                        auth.POST("/login", authH.Login)
+                        auth.POST("/logout", middleware.AuthMiddleware(authSvc), authH.Logout)
+                }</span>
+
+                // Protected routes
+                <span class="cov0" title="0">protected := api.Group("")
+                protected.Use(middleware.AuthMiddleware(authSvc))
+                </span><span class="cov0" title="0">{
+                        // Teams
+                        teams := protected.Group("/teams")
+                        </span><span class="cov0" title="0">{
+                                teams.POST("", teamH.Create)
+                                teams.GET("", teamH.GetAll)
+                                teams.GET("/:id", teamH.GetByID)
+                                teams.PUT("/:id", teamH.Update)
+                                teams.DELETE("/:id", teamH.Delete)
+
+                                // Players nested under teams
+                                teams.POST("/:team_id/players", playerH.Create)
+                                teams.GET("/:team_id/players", playerH.GetByTeam)
+                        }</span>
+
+                        // Players (by ID, team-agnostic)
+                        <span class="cov0" title="0">players := protected.Group("/players")
+                        </span><span class="cov0" title="0">{
+                                players.GET("/:id", playerH.GetByID)
+                                players.PUT("/:id", playerH.Update)
+                                players.DELETE("/:id", playerH.Delete)
+                        }</span>
+
+                        // Matches
+                        <span class="cov0" title="0">matches := protected.Group("/matches")
+                        </span><span class="cov0" title="0">{
+                                matches.POST("", matchH.Create)
+                                matches.GET("", matchH.GetAll)
+                                matches.GET("/:id", matchH.GetByID)
+                                matches.PUT("/:id", matchH.Update)
+                                matches.DELETE("/:id", matchH.Delete)
+                                matches.POST("/:id/result", matchH.ReportResult)
+                                matches.GET("/:id/result", matchH.GetResult)
+                        }</span>
+
+                        // Reports
+                        <span class="cov0" title="0">reports := protected.Group("/reports")
+                        </span><span class="cov0" title="0">{
+                                reports.GET("/matches", reportH.GetAll)
+                                reports.GET("/matches/:id", reportH.GetByMatchID)
+                        }</span>
+                }
+        }
+
+        // ─── Swagger UI ───────────────────────────────────────────────────────────
+        <span class="cov0" title="0">if s.cfg.Server.Env != "production" </span><span class="cov0" title="0">{
+                r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+        }</span>
+
+        <span class="cov0" title="0">s.router = r</span>
+}
+
+func (s *Server) healthCheck(c *gin.Context) <span class="cov0" title="0">{
+        status := "healthy"
+        if err := s.db.HealthCheck(); err != nil </span><span class="cov0" title="0">{
+                status = "unhealthy"
+                c.JSON(http.StatusServiceUnavailable, gin.H{
+                        "status":    status,
+                        "timestamp": time.Now().Format(time.RFC3339),
+                        "database":  err.Error(),
+                })
+                return
+        }</span>
+
+        <span class="cov0" title="0">c.JSON(http.StatusOK, gin.H{
+                "status":    status,
+                "timestamp": time.Now().Format(time.RFC3339),
+                "database":  "connected",
+        })</span>
+}
+</pre>
+		
+		<pre class="file" id="file20" style="display: none">package services
+
+import (
+        "context"
+        "errors"
+        "fmt"
+        "time"
+
+        "test-ayo/internal/config"
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+
+        "github.com/golang-jwt/jwt/v5"
+        "golang.org/x/crypto/bcrypt"
+)
+
+type Claims struct {
+        UserID    uint `json:"user_id"`
+        SessionID uint `json:"session_id"`
+        jwt.RegisteredClaims
+}
+
+type AuthService interface {
+        Register(ctx context.Context, name, email, password string) (*entities.User, error)
+        Login(ctx context.Context, email, password string) (string, *entities.User, error)
+        ValidateToken(ctx context.Context, tokenString string) (*entities.User, uint, error)
+        Logout(ctx context.Context, sessionID uint) error
+}
+
+type authService struct {
+        userRepo    domainrepo.UserRepository
+        sessionRepo domainrepo.UserSessionRepository
+        cfg         *config.Config
+}
+
+func NewAuthService(
+        userRepo domainrepo.UserRepository,
+        sessionRepo domainrepo.UserSessionRepository,
+        cfg *config.Config,
+) AuthService <span class="cov8" title="1">{
+        return &amp;authService{
+                userRepo:    userRepo,
+                sessionRepo: sessionRepo,
+                cfg:         cfg,
+        }
+}</span>
+
+func (s *authService) Register(ctx context.Context, name, email, password string) (*entities.User, error) <span class="cov8" title="1">{
+        existing, err := s.userRepo.FindByEmail(ctx, email)
+        if err == nil &amp;&amp; existing != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("email already registered")
+        }</span>
+
+        <span class="cov8" title="1">hashed, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to hash password: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">user := &amp;entities.User{
+                Name:         name,
+                Email:        email,
+                PasswordHash: string(hashed),
+        }
+
+        if err := s.userRepo.Create(ctx, user); err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("failed to create user: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return user, nil</span>
+}
+
+func (s *authService) Login(ctx context.Context, email, password string) (string, *entities.User, error) <span class="cov8" title="1">{
+        user, err := s.userRepo.FindByEmail(ctx, email)
+        if err != nil </span><span class="cov8" title="1">{
+                return "", nil, errors.New("invalid credentials")
+        }</span>
+
+        <span class="cov8" title="1">if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil </span><span class="cov8" title="1">{
+                return "", nil, errors.New("invalid credentials")
+        }</span>
+
+        <span class="cov8" title="1">session := &amp;entities.UserSession{
+                UserID:    user.ID,
+                ExpiresAt: time.Now().Add(s.cfg.JWT.Expiration),
+        }
+
+        if err := s.sessionRepo.Create(ctx, session); err != nil </span><span class="cov8" title="1">{
+                return "", nil, fmt.Errorf("failed to create session: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">tokenString, err := s.generateJWT(user.ID, session.ID, session.ExpiresAt)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", nil, fmt.Errorf("failed to sign token: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return tokenString, user, nil</span>
+}
+
+func (s *authService) ValidateToken(ctx context.Context, tokenString string) (*entities.User, uint, error) <span class="cov8" title="1">{
+        claims := &amp;Claims{}
+        token, err := jwt.ParseWithClaims(tokenString, claims, func(t *jwt.Token) (interface{}, error) </span><span class="cov8" title="1">{
+                if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok </span><span class="cov0" title="0">{
+                        return nil, errors.New("unexpected signing method")
+                }</span>
+                <span class="cov8" title="1">return []byte(s.cfg.JWT.Secret), nil</span>
+        })
+
+        <span class="cov8" title="1">if err != nil || !token.Valid </span><span class="cov8" title="1">{
+                return nil, 0, errors.New("invalid token")
+        }</span>
+
+        <span class="cov8" title="1">session, err := s.sessionRepo.FindByID(ctx, claims.SessionID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, 0, errors.New("session not found or expired")
+        }</span>
+
+        <span class="cov8" title="1">if time.Now().After(session.ExpiresAt) </span><span class="cov8" title="1">{
+                return nil, 0, errors.New("session expired")
+        }</span>
+
+        <span class="cov8" title="1">user, err := s.userRepo.FindByID(ctx, claims.UserID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, 0, errors.New("user not found")
+        }</span>
+
+        <span class="cov8" title="1">return user, session.ID, nil</span>
+}
+
+func (s *authService) Logout(ctx context.Context, sessionID uint) error <span class="cov8" title="1">{
+        return s.sessionRepo.Delete(ctx, sessionID)
+}</span>
+
+func (s *authService) generateJWT(userID, sessionID uint, expiresAt time.Time) (string, error) <span class="cov8" title="1">{
+        claims := &amp;Claims{
+                UserID:    userID,
+                SessionID: sessionID,
+                RegisteredClaims: jwt.RegisteredClaims{
+                        ExpiresAt: jwt.NewNumericDate(expiresAt),
+                        IssuedAt:  jwt.NewNumericDate(time.Now()),
+                },
+        }
+        token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
+        return token.SignedString([]byte(s.cfg.JWT.Secret))
+}</span>
+</pre>
+		
+		<pre class="file" id="file21" style="display: none">package services
+
+import (
+        "context"
+        "errors"
+        "fmt"
+        "time"
+
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+        "test-ayo/internal/models"
+)
+
+type MatchService interface {
+        Create(ctx context.Context, req *models.CreateMatchRequest) (*entities.Match, error)
+        GetAll(ctx context.Context) ([]*entities.Match, error)
+        GetByID(ctx context.Context, id uint) (*entities.Match, error)
+        Update(ctx context.Context, id uint, req *models.UpdateMatchRequest) (*entities.Match, error)
+        Delete(ctx context.Context, id uint) error
+        ReportResult(ctx context.Context, matchID uint, req *models.MatchResultRequest) (*models.MatchResultResponse, error)
+        GetResult(ctx context.Context, matchID uint) (*models.MatchResultResponse, error)
+}
+
+type matchService struct {
+        matchRepo  domainrepo.MatchRepository
+        teamRepo   domainrepo.TeamRepository
+        playerRepo domainrepo.PlayerRepository
+        goalRepo   domainrepo.GoalRepository
+}
+
+func NewMatchService(
+        matchRepo domainrepo.MatchRepository,
+        teamRepo domainrepo.TeamRepository,
+        playerRepo domainrepo.PlayerRepository,
+        goalRepo domainrepo.GoalRepository,
+) MatchService <span class="cov8" title="1">{
+        return &amp;matchService{
+                matchRepo:  matchRepo,
+                teamRepo:   teamRepo,
+                playerRepo: playerRepo,
+                goalRepo:   goalRepo,
+        }
+}</span>
+
+func (s *matchService) Create(ctx context.Context, req *models.CreateMatchRequest) (*entities.Match, error) <span class="cov8" title="1">{
+        matchDate, err := time.Parse("2006-01-02 15:04", req.MatchDate+" "+req.MatchTime)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("invalid match_date or match_time format. Use YYYY-MM-DD and HH:MM (e.g. \"2025-04-01\", \"19:00\")")
+        }</span>
+
+        <span class="cov8" title="1">if req.HomeTeamID == req.AwayTeamID </span><span class="cov8" title="1">{
+                return nil, errors.New("home team and away team must be different")
+        }</span>
+
+        <span class="cov8" title="1">if _, err := s.teamRepo.FindByID(ctx, req.HomeTeamID); err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("home team not found")
+        }</span>
+        <span class="cov8" title="1">if _, err := s.teamRepo.FindByID(ctx, req.AwayTeamID); err != nil </span><span class="cov0" title="0">{
+                return nil, errors.New("away team not found")
+        }</span>
+
+        <span class="cov8" title="1">match := &amp;entities.Match{
+                MatchDate:  matchDate,
+                HomeTeamID: req.HomeTeamID,
+                AwayTeamID: req.AwayTeamID,
+                Status:     entities.MatchStatusScheduled,
+        }
+
+        if err := s.matchRepo.Create(ctx, match); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create match: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return s.matchRepo.FindByID(ctx, match.ID)</span>
+}
+
+func (s *matchService) GetAll(ctx context.Context) ([]*entities.Match, error) <span class="cov8" title="1">{
+        return s.matchRepo.FindAll(ctx)
+}</span>
+
+func (s *matchService) GetByID(ctx context.Context, id uint) (*entities.Match, error) <span class="cov8" title="1">{
+        match, err := s.matchRepo.FindByID(ctx, id)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("match not found")
+        }</span>
+        <span class="cov8" title="1">return match, nil</span>
+}
+
+func (s *matchService) Update(ctx context.Context, id uint, req *models.UpdateMatchRequest) (*entities.Match, error) <span class="cov8" title="1">{
+        match, err := s.matchRepo.FindByID(ctx, id)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errors.New("match not found")
+        }</span>
+
+        <span class="cov8" title="1">if match.Status == entities.MatchStatusCompleted </span><span class="cov8" title="1">{
+                return nil, errors.New("cannot update a completed match schedule")
+        }</span>
+
+        <span class="cov8" title="1">if req.MatchDate != "" || req.MatchTime != "" </span><span class="cov8" title="1">{
+                dateStr := match.MatchDate.UTC().Format("2006-01-02")
+                timeStr := match.MatchDate.UTC().Format("15:04")
+                if req.MatchDate != "" </span><span class="cov8" title="1">{
+                        dateStr = req.MatchDate
+                }</span>
+                <span class="cov8" title="1">if req.MatchTime != "" </span><span class="cov0" title="0">{
+                        timeStr = req.MatchTime
+                }</span>
+                <span class="cov8" title="1">matchDatetime, err := time.Parse("2006-01-02 15:04", dateStr+" "+timeStr)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, errors.New("invalid match_date or match_time format. Use YYYY-MM-DD and HH:MM")
+                }</span>
+                <span class="cov8" title="1">match.MatchDate = matchDatetime</span>
+        }
+
+        <span class="cov8" title="1">if req.HomeTeamID != 0 </span><span class="cov0" title="0">{
+                if _, err := s.teamRepo.FindByID(ctx, req.HomeTeamID); err != nil </span><span class="cov0" title="0">{
+                        return nil, errors.New("home team not found")
+                }</span>
+                <span class="cov0" title="0">match.HomeTeamID = req.HomeTeamID</span>
+        }
+
+        <span class="cov8" title="1">if req.AwayTeamID != 0 </span><span class="cov0" title="0">{
+                if _, err := s.teamRepo.FindByID(ctx, req.AwayTeamID); err != nil </span><span class="cov0" title="0">{
+                        return nil, errors.New("away team not found")
+                }</span>
+                <span class="cov0" title="0">match.AwayTeamID = req.AwayTeamID</span>
+        }
+
+        <span class="cov8" title="1">if match.HomeTeamID == match.AwayTeamID </span><span class="cov0" title="0">{
+                return nil, errors.New("home team and away team must be different")
+        }</span>
+
+        <span class="cov8" title="1">if err := s.matchRepo.Update(ctx, match); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to update match: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return s.matchRepo.FindByID(ctx, match.ID)</span>
+}
+
+func (s *matchService) Delete(ctx context.Context, id uint) error <span class="cov8" title="1">{
+        if _, err := s.matchRepo.FindByID(ctx, id); err != nil </span><span class="cov8" title="1">{
+                return errors.New("match not found")
+        }</span>
+        <span class="cov8" title="1">return s.matchRepo.Delete(ctx, id)</span>
+}
+
+func (s *matchService) buildGoalResponses(ctx context.Context, matchID uint) ([]models.GoalResponse, error) <span class="cov8" title="1">{
+        goals, err := s.goalRepo.FindByMatchID(ctx, matchID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to fetch goals: %w", err)
+        }</span>
+        <span class="cov8" title="1">responses := make([]models.GoalResponse, 0, len(goals))
+        for _, g := range goals </span><span class="cov8" title="1">{
+                responses = append(responses, models.GoalResponse{
+                        PlayerID:   g.PlayerID,
+                        PlayerName: g.Player.Name,
+                        TeamName:   g.Player.Team.Name,
+                        Minute:     g.Minute,
+                })
+        }</span>
+        <span class="cov8" title="1">return responses, nil</span>
+}
+
+func (s *matchService) ReportResult(ctx context.Context, matchID uint, req *models.MatchResultRequest) (*models.MatchResultResponse, error) <span class="cov8" title="1">{
+        match, err := s.matchRepo.FindByID(ctx, matchID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errors.New("match not found")
+        }</span>
+
+        // Validate all goal scorers belong to home or away team, and count per team
+        <span class="cov8" title="1">homeGoalCount := 0
+        awayGoalCount := 0
+        for _, g := range req.Goals </span><span class="cov8" title="1">{
+                player, err := s.playerRepo.FindByID(ctx, g.PlayerID)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("player ID %d not found", g.PlayerID)
+                }</span>
+                <span class="cov8" title="1">if player.TeamID != match.HomeTeamID &amp;&amp; player.TeamID != match.AwayTeamID </span><span class="cov8" title="1">{
+                        return nil, fmt.Errorf("player %s (ID %d) does not belong to either team in this match", player.Name, player.ID)
+                }</span>
+                <span class="cov8" title="1">if player.TeamID == match.HomeTeamID </span><span class="cov8" title="1">{
+                        homeGoalCount++
+                }</span> else<span class="cov0" title="0"> {
+                        awayGoalCount++
+                }</span>
+        }
+
+        // Validate score consistency with goals list
+        <span class="cov8" title="1">if req.HomeScore != homeGoalCount </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("home_score (%d) does not match number of goals by home team players (%d)", req.HomeScore, homeGoalCount)
+        }</span>
+        <span class="cov8" title="1">if req.AwayScore != awayGoalCount </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("away_score (%d) does not match number of goals by away team players (%d)", req.AwayScore, awayGoalCount)
+        }</span>
+
+        // Soft-delete existing goals for this match (allow re-reporting/corrections)
+        <span class="cov8" title="1">if err := s.goalRepo.SoftDeleteByMatchID(ctx, matchID); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to clear previous goals: %w", err)
+        }</span>
+
+        // Create new goals
+        <span class="cov8" title="1">goals := make([]*entities.Goal, 0, len(req.Goals))
+        for _, g := range req.Goals </span><span class="cov8" title="1">{
+                goals = append(goals, &amp;entities.Goal{
+                        MatchID:  matchID,
+                        PlayerID: g.PlayerID,
+                        Minute:   g.Minute,
+                })
+        }</span>
+
+        <span class="cov8" title="1">if err := s.goalRepo.CreateBatch(ctx, goals); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to save goals: %w", err)
+        }</span>
+
+        // Upsert match result
+        <span class="cov8" title="1">existing, err := s.matchRepo.GetResultByMatchID(ctx, matchID)
+        if err != nil </span><span class="cov8" title="1">{
+                // Create new result
+                result := &amp;entities.MatchResult{
+                        MatchID:   matchID,
+                        HomeScore: req.HomeScore,
+                        AwayScore: req.AwayScore,
+                }
+                if err := s.matchRepo.CreateResult(ctx, result); err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to create match result: %w", err)
+                }</span>
+                <span class="cov8" title="1">existing = result</span>
+        } else<span class="cov0" title="0"> {
+                // Update existing
+                existing.HomeScore = req.HomeScore
+                existing.AwayScore = req.AwayScore
+                if err := s.matchRepo.UpdateResult(ctx, existing); err != nil </span><span class="cov0" title="0">{
+                        return nil, fmt.Errorf("failed to update match result: %w", err)
+                }</span>
+        }
+
+        // Mark match as completed
+        <span class="cov8" title="1">match.Status = entities.MatchStatusCompleted
+        if err := s.matchRepo.Update(ctx, match); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to update match status: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">goalResponses, err := s.buildGoalResponses(ctx, matchID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return &amp;models.MatchResultResponse{
+                MatchID:     matchID,
+                HomeScore:   existing.HomeScore,
+                AwayScore:   existing.AwayScore,
+                FinalStatus: existing.FinalStatus(),
+                Goals:       goalResponses,
+                CreatedAt:   existing.CreatedAt,
+                UpdatedAt:   existing.UpdatedAt,
+        }, nil</span>
+}
+
+func (s *matchService) GetResult(ctx context.Context, matchID uint) (*models.MatchResultResponse, error) <span class="cov8" title="1">{
+        if _, err := s.matchRepo.FindByID(ctx, matchID); err != nil </span><span class="cov0" title="0">{
+                return nil, errors.New("match not found")
+        }</span>
+
+        <span class="cov8" title="1">result, err := s.matchRepo.GetResultByMatchID(ctx, matchID)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("match result not found, result has not been reported yet")
+        }</span>
+
+        <span class="cov8" title="1">goalResponses, err := s.buildGoalResponses(ctx, matchID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return &amp;models.MatchResultResponse{
+                MatchID:     matchID,
+                HomeScore:   result.HomeScore,
+                AwayScore:   result.AwayScore,
+                FinalStatus: result.FinalStatus(),
+                Goals:       goalResponses,
+                CreatedAt:   result.CreatedAt,
+                UpdatedAt:   result.UpdatedAt,
+        }, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file22" style="display: none">package services
+
+import (
+        "context"
+        "errors"
+        "fmt"
+
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+        "test-ayo/internal/models"
+)
+
+type PlayerService interface {
+        Create(ctx context.Context, teamID uint, req *models.CreatePlayerRequest) (*entities.Player, error)
+        GetByTeam(ctx context.Context, teamID uint) ([]*entities.Player, error)
+        GetByID(ctx context.Context, id uint) (*entities.Player, error)
+        Update(ctx context.Context, id uint, req *models.UpdatePlayerRequest) (*entities.Player, error)
+        Delete(ctx context.Context, id uint) error
+}
+
+type playerService struct {
+        playerRepo domainrepo.PlayerRepository
+        teamRepo   domainrepo.TeamRepository
+}
+
+func NewPlayerService(playerRepo domainrepo.PlayerRepository, teamRepo domainrepo.TeamRepository) PlayerService <span class="cov8" title="1">{
+        return &amp;playerService{playerRepo: playerRepo, teamRepo: teamRepo}
+}</span>
+
+func (s *playerService) Create(ctx context.Context, teamID uint, req *models.CreatePlayerRequest) (*entities.Player, error) <span class="cov8" title="1">{
+        if _, err := s.teamRepo.FindByID(ctx, teamID); err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("team not found")
+        }</span>
+
+        <span class="cov8" title="1">if !entities.ValidPositions[req.Position] </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("invalid position: must be one of penyerang, gelandang, bertahan, penjaga gawang")
+        }</span>
+
+        <span class="cov8" title="1">existing, err := s.playerRepo.FindByTeamAndJersey(ctx, teamID, req.JerseyNumber, 0)
+        if err == nil &amp;&amp; existing != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("jersey number %d is already taken in this team", req.JerseyNumber)
+        }</span>
+
+        <span class="cov8" title="1">player := &amp;entities.Player{
+                TeamID:       teamID,
+                Name:         req.Name,
+                Height:       req.Height,
+                Weight:       req.Weight,
+                Position:     req.Position,
+                JerseyNumber: req.JerseyNumber,
+        }
+
+        if err := s.playerRepo.Create(ctx, player); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to create player: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return s.playerRepo.FindByID(ctx, player.ID)</span>
+}
+
+func (s *playerService) GetByTeam(ctx context.Context, teamID uint) ([]*entities.Player, error) <span class="cov8" title="1">{
+        if _, err := s.teamRepo.FindByID(ctx, teamID); err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("team not found")
+        }</span>
+        <span class="cov8" title="1">return s.playerRepo.FindByTeamID(ctx, teamID)</span>
+}
+
+func (s *playerService) GetByID(ctx context.Context, id uint) (*entities.Player, error) <span class="cov8" title="1">{
+        player, err := s.playerRepo.FindByID(ctx, id)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("player not found")
+        }</span>
+        <span class="cov8" title="1">return player, nil</span>
+}
+
+func (s *playerService) Update(ctx context.Context, id uint, req *models.UpdatePlayerRequest) (*entities.Player, error) <span class="cov8" title="1">{
+        player, err := s.playerRepo.FindByID(ctx, id)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errors.New("player not found")
+        }</span>
+
+        <span class="cov8" title="1">if req.Position != "" &amp;&amp; !entities.ValidPositions[req.Position] </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("invalid position: must be one of penyerang, gelandang, bertahan, penjaga gawang")
+        }</span>
+
+        // Check jersey uniqueness if jersey number is being changed
+        <span class="cov8" title="1">newJersey := player.JerseyNumber
+        if req.JerseyNumber != 0 </span><span class="cov8" title="1">{
+                newJersey = req.JerseyNumber
+        }</span>
+
+        <span class="cov8" title="1">if newJersey != player.JerseyNumber </span><span class="cov8" title="1">{
+                existing, err := s.playerRepo.FindByTeamAndJersey(ctx, player.TeamID, newJersey, player.ID)
+                if err == nil &amp;&amp; existing != nil </span><span class="cov8" title="1">{
+                        return nil, fmt.Errorf("jersey number %d is already taken in this team", newJersey)
+                }</span>
+                <span class="cov0" title="0">player.JerseyNumber = newJersey</span>
+        }
+
+        <span class="cov8" title="1">if req.Name != "" </span><span class="cov8" title="1">{
+                player.Name = req.Name
+        }</span>
+        <span class="cov8" title="1">if req.Height &gt; 0 </span><span class="cov0" title="0">{
+                player.Height = req.Height
+        }</span>
+        <span class="cov8" title="1">if req.Weight &gt; 0 </span><span class="cov0" title="0">{
+                player.Weight = req.Weight
+        }</span>
+        <span class="cov8" title="1">if req.Position != "" </span><span class="cov8" title="1">{
+                player.Position = req.Position
+        }</span>
+
+        <span class="cov8" title="1">if err := s.playerRepo.Update(ctx, player); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to update player: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return s.playerRepo.FindByID(ctx, player.ID)</span>
+}
+
+func (s *playerService) Delete(ctx context.Context, id uint) error <span class="cov8" title="1">{
+        if _, err := s.playerRepo.FindByID(ctx, id); err != nil </span><span class="cov8" title="1">{
+                return errors.New("player not found")
+        }</span>
+        <span class="cov8" title="1">return s.playerRepo.Delete(ctx, id)</span>
+}
+</pre>
+		
+		<pre class="file" id="file23" style="display: none">package services
+
+import (
+        "context"
+        "fmt"
+
+        domainrepo "test-ayo/internal/domain/repositories"
+        "test-ayo/internal/models"
+)
+
+type ReportService interface {
+        GetMatchReports(ctx context.Context) ([]*models.MatchReportResponse, error)
+        GetMatchReport(ctx context.Context, matchID uint) (*models.MatchReportResponse, error)
+}
+
+type reportService struct {
+        matchRepo domainrepo.MatchRepository
+        goalRepo  domainrepo.GoalRepository
+}
+
+func NewReportService(matchRepo domainrepo.MatchRepository, goalRepo domainrepo.GoalRepository) ReportService <span class="cov8" title="1">{
+        return &amp;reportService{matchRepo: matchRepo, goalRepo: goalRepo}
+}</span>
+
+func (s *reportService) GetMatchReports(ctx context.Context) ([]*models.MatchReportResponse, error) <span class="cov8" title="1">{
+        matches, err := s.matchRepo.FindCompletedWithResults(ctx)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("failed to fetch completed matches: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">reports := make([]*models.MatchReportResponse, 0, len(matches))
+        for _, match := range matches </span><span class="cov8" title="1">{
+                report, err := s.buildReport(ctx, match.ID)
+                if err != nil </span><span class="cov0" title="0">{
+                        continue</span> // skip matches without results
+                }
+                <span class="cov8" title="1">reports = append(reports, report)</span>
+        }
+
+        <span class="cov8" title="1">return reports, nil</span>
+}
+
+func (s *reportService) GetMatchReport(ctx context.Context, matchID uint) (*models.MatchReportResponse, error) <span class="cov8" title="1">{
+        return s.buildReport(ctx, matchID)
+}</span>
+
+func (s *reportService) buildReport(ctx context.Context, matchID uint) (*models.MatchReportResponse, error) <span class="cov8" title="1">{
+        match, err := s.matchRepo.FindByID(ctx, matchID)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("match not found")
+        }</span>
+
+        <span class="cov8" title="1">result, err := s.matchRepo.GetResultByMatchID(ctx, matchID)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("match result not reported yet")
+        }</span>
+
+        // Fetch goals with player info
+        <span class="cov8" title="1">goals, err := s.goalRepo.FindByMatchID(ctx, matchID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to fetch goals: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">goalResponses := make([]models.GoalResponse, 0, len(goals))
+        for _, g := range goals </span><span class="cov0" title="0">{
+                goalResponses = append(goalResponses, models.GoalResponse{
+                        PlayerID:   g.PlayerID,
+                        PlayerName: g.Player.Name,
+                        TeamName:   g.Player.Team.Name,
+                        Minute:     g.Minute,
+                })
+        }</span>
+
+        // Find top scorer(s) in this match
+        <span class="cov8" title="1">topScorers, err := s.goalRepo.GetTopScorersByMatch(ctx, matchID)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to fetch top scorers: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">topScorerResponses := make([]models.TopScorerResponse, 0)
+        if len(topScorers) &gt; 0 </span><span class="cov8" title="1">{
+                maxGoals := topScorers[0].GoalCount
+                for _, ts := range topScorers </span><span class="cov8" title="1">{
+                        if ts.GoalCount &lt; maxGoals </span><span class="cov0" title="0">{
+                                break</span>
+                        }
+                        <span class="cov8" title="1">topScorerResponses = append(topScorerResponses, models.TopScorerResponse{
+                                PlayerID:   ts.PlayerID,
+                                PlayerName: ts.PlayerName,
+                                TeamName:   ts.TeamName,
+                                GoalCount:  ts.GoalCount,
+                        })</span>
+                }
+        }
+
+        // Accumulative wins up to and including this match date
+        <span class="cov8" title="1">homeWins, err := s.matchRepo.CountTeamWins(ctx, match.HomeTeamID, match.MatchDate)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to count home team wins: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">awayWins, err := s.matchRepo.CountTeamWins(ctx, match.AwayTeamID, match.MatchDate)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to count away team wins: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return &amp;models.MatchReportResponse{
+                MatchID:           match.ID,
+                MatchDate:         match.MatchDate.UTC().Format("2006-01-02"),
+                MatchTime:         match.MatchDate.UTC().Format("15:04"),
+                HomeTeam:          match.HomeTeam.Name,
+                AwayTeam:          match.AwayTeam.Name,
+                HomeScore:         result.HomeScore,
+                AwayScore:         result.AwayScore,
+                MatchStatus:       result.FinalStatus(),
+                TopScorers:        topScorerResponses,
+                HomeTeamTotalWins: homeWins,
+                AwayTeamTotalWins: awayWins,
+                Goals:             goalResponses,
+        }, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file24" style="display: none">package services
+
+import (
+        "context"
+        "errors"
+        "fmt"
+
+        "test-ayo/internal/domain/entities"
+        domainrepo "test-ayo/internal/domain/repositories"
+        "test-ayo/internal/models"
+)
+
+type TeamService interface {
+        Create(ctx context.Context, req *models.CreateTeamRequest) (*entities.Team, error)
+        GetAll(ctx context.Context) ([]*entities.Team, error)
+        GetByID(ctx context.Context, id uint) (*entities.Team, error)
+        Update(ctx context.Context, id uint, req *models.UpdateTeamRequest) (*entities.Team, error)
+        Delete(ctx context.Context, id uint) error
+}
+
+type teamService struct {
+        teamRepo domainrepo.TeamRepository
+}
+
+func NewTeamService(teamRepo domainrepo.TeamRepository) TeamService <span class="cov8" title="1">{
+        return &amp;teamService{teamRepo: teamRepo}
+}</span>
+
+func (s *teamService) Create(ctx context.Context, req *models.CreateTeamRequest) (*entities.Team, error) <span class="cov8" title="1">{
+        existing, err := s.teamRepo.FindByName(ctx, req.Name)
+        if err == nil &amp;&amp; existing != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("team name already exists")
+        }</span>
+
+        <span class="cov8" title="1">team := &amp;entities.Team{
+                Name:        req.Name,
+                Logo:        req.Logo,
+                YearFounded: req.YearFounded,
+                Address:     req.Address,
+                City:        req.City,
+        }
+
+        if err := s.teamRepo.Create(ctx, team); err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("failed to create team: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return team, nil</span>
+}
+
+func (s *teamService) GetAll(ctx context.Context) ([]*entities.Team, error) <span class="cov8" title="1">{
+        return s.teamRepo.FindAll(ctx)
+}</span>
+
+func (s *teamService) GetByID(ctx context.Context, id uint) (*entities.Team, error) <span class="cov8" title="1">{
+        team, err := s.teamRepo.FindByID(ctx, id)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("team not found")
+        }</span>
+        <span class="cov8" title="1">return team, nil</span>
+}
+
+func (s *teamService) Update(ctx context.Context, id uint, req *models.UpdateTeamRequest) (*entities.Team, error) <span class="cov8" title="1">{
+        team, err := s.teamRepo.FindByID(ctx, id)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.New("team not found")
+        }</span>
+
+        <span class="cov8" title="1">if req.Name != "" &amp;&amp; req.Name != team.Name </span><span class="cov8" title="1">{
+                existing, err := s.teamRepo.FindByName(ctx, req.Name)
+                if err == nil &amp;&amp; existing != nil </span><span class="cov8" title="1">{
+                        return nil, errors.New("team name already exists")
+                }</span>
+                <span class="cov8" title="1">team.Name = req.Name</span>
+        }
+        <span class="cov8" title="1">if req.Logo != "" </span><span class="cov0" title="0">{
+                team.Logo = req.Logo
+        }</span>
+        <span class="cov8" title="1">if req.YearFounded != 0 </span><span class="cov0" title="0">{
+                team.YearFounded = req.YearFounded
+        }</span>
+        <span class="cov8" title="1">if req.Address != "" </span><span class="cov0" title="0">{
+                team.Address = req.Address
+        }</span>
+        <span class="cov8" title="1">if req.City != "" </span><span class="cov8" title="1">{
+                team.City = req.City
+        }</span>
+
+        <span class="cov8" title="1">if err := s.teamRepo.Update(ctx, team); err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("failed to update team: %w", err)
+        }</span>
+
+        <span class="cov8" title="1">return s.teamRepo.FindByID(ctx, team.ID)</span>
+}
+
+func (s *teamService) Delete(ctx context.Context, id uint) error <span class="cov8" title="1">{
+        if _, err := s.teamRepo.FindByID(ctx, id); err != nil </span><span class="cov8" title="1">{
+                return errors.New("team not found")
+        }</span>
+        <span class="cov8" title="1">return s.teamRepo.Delete(ctx, id)</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

@@ -1,0 +1,1340 @@
+basePath: /api/v1
+definitions:
+  models.CreateMatchRequest:
+    properties:
+      away_team_id:
+        type: integer
+      home_team_id:
+        type: integer
+      match_date:
+        description: YYYY-MM-DD e.g. "2025-04-01"
+        type: string
+      match_time:
+        description: HH:MM e.g. "19:00"
+        type: string
+    required:
+    - away_team_id
+    - home_team_id
+    - match_date
+    - match_time
+    type: object
+  models.CreatePlayerRequest:
+    properties:
+      height:
+        type: number
+      jersey_number:
+        maximum: 99
+        minimum: 1
+        type: integer
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      position:
+        type: string
+      weight:
+        type: number
+    required:
+    - height
+    - jersey_number
+    - name
+    - position
+    - weight
+    type: object
+  models.CreateTeamRequest:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      logo:
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      year_founded:
+        maximum: 2100
+        minimum: 1800
+        type: integer
+    required:
+    - address
+    - city
+    - name
+    - year_founded
+    type: object
+  models.ErrorResponse:
+    properties:
+      message:
+        example: deskripsi kesalahan
+        type: string
+      status:
+        example: error
+        type: string
+    type: object
+  models.GoalRequest:
+    properties:
+      minute:
+        maximum: 120
+        minimum: 1
+        type: integer
+      player_id:
+        type: integer
+    required:
+    - minute
+    - player_id
+    type: object
+  models.LoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  models.MatchResultRequest:
+    properties:
+      away_score:
+        minimum: 0
+        type: integer
+      goals:
+        items:
+          $ref: '#/definitions/models.GoalRequest'
+        type: array
+      home_score:
+        minimum: 0
+        type: integer
+    type: object
+  models.RegisterRequest:
+    properties:
+      email:
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      password:
+        minLength: 8
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+  models.SwaggerDeleteResponse:
+    properties:
+      message:
+        example: deleted successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerGoalData:
+    properties:
+      minute:
+        example: 23
+        type: integer
+      player_id:
+        example: 1
+        type: integer
+      player_name:
+        example: Budi Santoso
+        type: string
+      team_name:
+        example: Garuda FC
+        type: string
+    type: object
+  models.SwaggerLoginData:
+    properties:
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      user:
+        $ref: '#/definitions/models.SwaggerUserData'
+    type: object
+  models.SwaggerLoginResponse:
+    properties:
+      data:
+        $ref: '#/definitions/models.SwaggerLoginData'
+      message:
+        example: login successful
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerLogoutResponse:
+    properties:
+      message:
+        example: logout successful
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerMatchData:
+    properties:
+      away_team:
+        $ref: '#/definitions/models.SwaggerTeamRef'
+      away_team_id:
+        example: 2
+        type: integer
+      created_at:
+        example: "2025-04-01T10:00:00Z"
+        type: string
+      home_team:
+        $ref: '#/definitions/models.SwaggerTeamRef'
+      home_team_id:
+        example: 1
+        type: integer
+      id:
+        example: 1
+        type: integer
+      match_date:
+        example: "2025-04-15"
+        type: string
+      match_time:
+        example: "19:00"
+        type: string
+      status:
+        example: scheduled
+        type: string
+      updated_at:
+        example: "2025-04-01T10:00:00Z"
+        type: string
+    type: object
+  models.SwaggerMatchListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/models.SwaggerMatchData'
+        type: array
+      message:
+        example: matches retrieved successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerMatchReportData:
+    properties:
+      away_score:
+        example: 1
+        type: integer
+      away_team:
+        example: Nusantara United
+        type: string
+      away_team_total_wins:
+        example: 1
+        type: integer
+      goals:
+        items:
+          $ref: '#/definitions/models.SwaggerGoalData'
+        type: array
+      home_score:
+        example: 2
+        type: integer
+      home_team:
+        example: Garuda FC
+        type: string
+      home_team_total_wins:
+        example: 3
+        type: integer
+      match_date:
+        example: "2025-04-15"
+        type: string
+      match_id:
+        example: 1
+        type: integer
+      match_status:
+        example: Tim Home Menang
+        type: string
+      match_time:
+        example: "19:00"
+        type: string
+      top_scorers:
+        items:
+          $ref: '#/definitions/models.SwaggerTopScorerData'
+        type: array
+    type: object
+  models.SwaggerMatchReportListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/models.SwaggerMatchReportData'
+        type: array
+      message:
+        example: match reports retrieved successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerMatchReportResponse:
+    properties:
+      data:
+        $ref: '#/definitions/models.SwaggerMatchReportData'
+      message:
+        example: match report retrieved successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerMatchResponse:
+    properties:
+      data:
+        $ref: '#/definitions/models.SwaggerMatchData'
+      message:
+        example: match scheduled successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerMatchResultData:
+    properties:
+      away_score:
+        example: 1
+        type: integer
+      created_at:
+        example: "2025-04-15T21:00:00Z"
+        type: string
+      final_status:
+        example: Tim Home Menang
+        type: string
+      goals:
+        items:
+          $ref: '#/definitions/models.SwaggerGoalData'
+        type: array
+      home_score:
+        example: 2
+        type: integer
+      match_id:
+        example: 1
+        type: integer
+      updated_at:
+        example: "2025-04-15T21:00:00Z"
+        type: string
+    type: object
+  models.SwaggerMatchResultResponse:
+    properties:
+      data:
+        $ref: '#/definitions/models.SwaggerMatchResultData'
+      message:
+        example: match result reported successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerPlayerData:
+    properties:
+      created_at:
+        example: "2025-04-01T10:00:00Z"
+        type: string
+      height:
+        example: 175.5
+        type: number
+      id:
+        example: 1
+        type: integer
+      jersey_number:
+        example: 9
+        type: integer
+      name:
+        example: Budi Santoso
+        type: string
+      position:
+        example: penyerang
+        type: string
+      team:
+        $ref: '#/definitions/models.SwaggerTeamRef'
+      team_id:
+        example: 1
+        type: integer
+      updated_at:
+        example: "2025-04-01T10:00:00Z"
+        type: string
+      weight:
+        example: 68
+        type: number
+    type: object
+  models.SwaggerPlayerListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/models.SwaggerPlayerData'
+        type: array
+      message:
+        example: players retrieved successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerPlayerResponse:
+    properties:
+      data:
+        $ref: '#/definitions/models.SwaggerPlayerData'
+      message:
+        example: player created successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerRegisterResponse:
+    properties:
+      data:
+        $ref: '#/definitions/models.SwaggerUserData'
+      message:
+        example: admin registered successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerTeamData:
+    properties:
+      address:
+        example: Jl. Merdeka No. 1
+        type: string
+      city:
+        example: Jakarta
+        type: string
+      created_at:
+        example: "2025-04-01T10:00:00Z"
+        type: string
+      id:
+        example: 1
+        type: integer
+      logo:
+        example: https://example.com/logo.png
+        type: string
+      name:
+        example: Garuda FC
+        type: string
+      updated_at:
+        example: "2025-04-01T10:00:00Z"
+        type: string
+      year_founded:
+        example: 2010
+        type: integer
+    type: object
+  models.SwaggerTeamListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/models.SwaggerTeamData'
+        type: array
+      message:
+        example: teams retrieved successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerTeamRef:
+    properties:
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Garuda FC
+        type: string
+    type: object
+  models.SwaggerTeamResponse:
+    properties:
+      data:
+        $ref: '#/definitions/models.SwaggerTeamData'
+      message:
+        example: team created successfully
+        type: string
+      status:
+        example: success
+        type: string
+    type: object
+  models.SwaggerTopScorerData:
+    properties:
+      goal_count:
+        example: 2
+        type: integer
+      player_id:
+        example: 1
+        type: integer
+      player_name:
+        example: Budi Santoso
+        type: string
+      team_name:
+        example: Garuda FC
+        type: string
+    type: object
+  models.SwaggerUserData:
+    properties:
+      email:
+        example: admin@xyz.com
+        type: string
+      id:
+        example: 1
+        type: integer
+      name:
+        example: Admin XYZ
+        type: string
+    type: object
+  models.UpdateMatchRequest:
+    properties:
+      away_team_id:
+        type: integer
+      home_team_id:
+        type: integer
+      match_date:
+        description: YYYY-MM-DD
+        type: string
+      match_time:
+        description: HH:MM
+        type: string
+    type: object
+  models.UpdatePlayerRequest:
+    properties:
+      height:
+        type: number
+      jersey_number:
+        maximum: 99
+        minimum: 1
+        type: integer
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      position:
+        type: string
+      weight:
+        type: number
+    type: object
+  models.UpdateTeamRequest:
+    properties:
+      address:
+        type: string
+      city:
+        type: string
+      logo:
+        type: string
+      name:
+        maxLength: 100
+        minLength: 2
+        type: string
+      year_founded:
+        maximum: 2100
+        minimum: 1800
+        type: integer
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: admin@xyz.com
+    name: Perusahaan XYZ
+  description: REST API untuk manajemen tim sepak bola amatir Perusahaan XYZ.
+  license:
+    name: MIT
+  termsOfService: http://swagger.io/terms/
+  title: Football Team Management API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Login dengan email dan password, mendapatkan JWT token
+      parameters:
+      - description: Kredensial login
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerLoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Login
+      tags:
+      - Auth
+  /auth/logout:
+    post:
+      description: Invalidasi session JWT yang sedang aktif
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerLogoutResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Logout
+      tags:
+      - Auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Mendaftarkan akun admin untuk mengakses API
+      parameters:
+      - description: Data registrasi
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.SwaggerRegisterResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "409":
+          description: Email sudah terdaftar
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      summary: Daftar admin baru
+      tags:
+      - Auth
+  /matches:
+    get:
+      description: Mengembalikan daftar semua jadwal pertandingan
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerMatchListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Ambil semua pertandingan
+      tags:
+      - Matches
+    post:
+      consumes:
+      - application/json
+      description: Membuat jadwal pertandingan baru antara dua tim
+      parameters:
+      - description: Data jadwal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateMatchRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.SwaggerMatchResponse'
+        "400":
+          description: Data tidak valid atau tim sama
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Tim tidak ditemukan
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Buat jadwal pertandingan
+      tags:
+      - Matches
+  /matches/{id}:
+    delete:
+      description: Soft delete jadwal pertandingan
+      parameters:
+      - description: Match ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerDeleteResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Hapus pertandingan
+      tags:
+      - Matches
+    get:
+      description: Mengembalikan detail satu jadwal pertandingan
+      parameters:
+      - description: Match ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerMatchResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Ambil pertandingan berdasarkan ID
+      tags:
+      - Matches
+    put:
+      consumes:
+      - application/json
+      description: Memperbarui jadwal pertandingan. Tidak bisa mengubah pertandingan
+        yang sudah completed.
+      parameters:
+      - description: Match ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Field yang ingin diupdate
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateMatchRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerMatchResponse'
+        "400":
+          description: Match sudah completed
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update jadwal pertandingan
+      tags:
+      - Matches
+  /matches/{id}/result:
+    get:
+      description: 'Mengembalikan hasil akhir pertandingan beserta detail gol. final_status:
+        Tim Home Menang | Tim Away Menang | Draw'
+      parameters:
+      - description: Match ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerMatchResultResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Hasil belum dilaporkan
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Ambil hasil pertandingan
+      tags:
+      - Matches
+    post:
+      consumes:
+      - application/json
+      description: Melaporkan hasil akhir pertandingan beserta detail gol. home_score
+        harus sama dengan jumlah gol dari pemain tim home. Bisa di-report ulang untuk
+        koreksi.
+      parameters:
+      - description: Match ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Hasil pertandingan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.MatchResultRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerMatchResultResponse'
+        "400":
+          description: Skor tidak konsisten atau pemain bukan dari tim ini
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Laporkan hasil pertandingan
+      tags:
+      - Matches
+  /players/{id}:
+    delete:
+      description: Soft delete pemain berdasarkan ID
+      parameters:
+      - description: Player ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerDeleteResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Hapus pemain
+      tags:
+      - Players
+    get:
+      description: Mengembalikan detail satu pemain
+      parameters:
+      - description: Player ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerPlayerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Ambil pemain berdasarkan ID
+      tags:
+      - Players
+    put:
+      consumes:
+      - application/json
+      description: Memperbarui data pemain. Semua field opsional. Tim tidak bisa diubah.
+      parameters:
+      - description: Player ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Field yang ingin diupdate
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdatePlayerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerPlayerResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update pemain
+      tags:
+      - Players
+  /reports/matches:
+    get:
+      description: Mengembalikan laporan lengkap semua pertandingan dengan status
+        completed, urut dari terbaru
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerMatchReportListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Laporan semua pertandingan selesai
+      tags:
+      - Reports
+  /reports/matches/{id}:
+    get:
+      description: Mengembalikan laporan lengkap satu pertandingan termasuk top scorer,
+        akumulasi kemenangan, dan detail gol
+      parameters:
+      - description: Match ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerMatchReportResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Pertandingan tidak ditemukan atau hasil belum dilaporkan
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Laporan satu pertandingan
+      tags:
+      - Reports
+  /teams:
+    get:
+      description: Mengembalikan daftar semua tim yang aktif
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerTeamListResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Ambil semua tim
+      tags:
+      - Teams
+    post:
+      consumes:
+      - application/json
+      description: Membuat tim sepak bola baru
+      parameters:
+      - description: Data tim
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreateTeamRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.SwaggerTeamResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "409":
+          description: Nama tim sudah ada
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Buat tim baru
+      tags:
+      - Teams
+  /teams/{id}:
+    delete:
+      description: Soft delete tim berdasarkan ID
+      parameters:
+      - description: Team ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerDeleteResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Hapus tim
+      tags:
+      - Teams
+    get:
+      description: Mengembalikan detail satu tim
+      parameters:
+      - description: Team ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerTeamResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Ambil tim berdasarkan ID
+      tags:
+      - Teams
+    put:
+      consumes:
+      - application/json
+      description: Memperbarui data tim. Semua field opsional.
+      parameters:
+      - description: Team ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Field yang ingin diupdate
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.UpdateTeamRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerTeamResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update tim
+      tags:
+      - Teams
+  /teams/{team_id}/players:
+    get:
+      description: Mengembalikan daftar pemain aktif dalam satu tim
+      parameters:
+      - description: Team ID
+        in: path
+        name: team_id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.SwaggerPlayerListResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Semua pemain dalam tim
+      tags:
+      - Players
+    post:
+      consumes:
+      - application/json
+      description: 'Menambahkan pemain baru ke tim tertentu. Posisi valid: penyerang,
+        gelandang, bertahan, penjaga gawang.'
+      parameters:
+      - description: Team ID
+        in: path
+        name: team_id
+        required: true
+        type: integer
+      - description: Data pemain
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/models.CreatePlayerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/models.SwaggerPlayerResponse'
+        "400":
+          description: Input tidak valid atau posisi salah
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "404":
+          description: Tim tidak ditemukan
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "409":
+          description: Nomor punggung sudah dipakai
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/models.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Tambah pemain ke tim
+      tags:
+      - Players
+securityDefinitions:
+  BearerAuth:
+    description: 'Masukkan token dalam format: Bearer {token}'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

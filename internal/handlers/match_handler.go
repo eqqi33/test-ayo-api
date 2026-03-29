@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 
 	"test-ayo/internal/domain/entities"
@@ -63,13 +64,15 @@ func (h *MatchHandler) Create(c *gin.Context) {
 
 	match, err := h.matchService.Create(c.Request.Context(), &req)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if containsSubstring(err.Error(), "not found") {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		} else if containsSubstring(err.Error(), "invalid match_date") || containsSubstring(err.Error(), "must be different") {
-			status = http.StatusBadRequest
+			c.JSON(http.StatusBadRequest, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Match.Create: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
@@ -171,13 +174,15 @@ func (h *MatchHandler) Update(c *gin.Context) {
 
 	match, err := h.matchService.Update(c.Request.Context(), id, &req)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if containsSubstring(err.Error(), "not found") {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		} else if containsSubstring(err.Error(), "cannot update") || containsSubstring(err.Error(), "invalid match_date") || containsSubstring(err.Error(), "must be different") {
-			status = http.StatusBadRequest
+			c.JSON(http.StatusBadRequest, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Match.Update: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
@@ -205,11 +210,12 @@ func (h *MatchHandler) Delete(c *gin.Context) {
 	}
 
 	if err := h.matchService.Delete(c.Request.Context(), id); err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "match not found" {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Match.Delete: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
@@ -246,13 +252,15 @@ func (h *MatchHandler) ReportResult(c *gin.Context) {
 
 	result, err := h.matchService.ReportResult(c.Request.Context(), id, &req)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if containsSubstring(err.Error(), "not found") {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		} else if containsSubstring(err.Error(), "does not belong") || containsSubstring(err.Error(), "does not match") {
-			status = http.StatusBadRequest
+			c.JSON(http.StatusBadRequest, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Match.ReportResult: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 

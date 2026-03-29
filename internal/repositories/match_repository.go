@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"test-ayo/internal/domain/entities"
@@ -91,6 +92,48 @@ func (r *matchRepository) GetResultByMatchID(ctx context.Context, matchID uint) 
 
 func (r *matchRepository) UpdateResult(ctx context.Context, result *entities.MatchResult) error {
 	return r.db.WithContext(ctx).Save(result).Error
+}
+
+// SaveResultWithGoals atomically soft-deletes previous goals, inserts new ones,
+// upserts the match result, and marks the match as completed — all in one transaction.
+func (r *matchRepository) SaveResultWithGoals(ctx context.Context, matchID uint, homeScore, awayScore int, goals []*entities.Goal) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// 1. Soft-delete existing goals for this match
+		if err := tx.Where("match_id = ?", matchID).Delete(&entities.Goal{}).Error; err != nil {
+			return fmt.Errorf("clearing previous goals: %w", err)
+		}
+
+		// 2. Insert new goals
+		if len(goals) > 0 {
+			if err := tx.Create(&goals).Error; err != nil {
+				return fmt.Errorf("saving goals: %w", err)
+			}
+		}
+
+		// 3. Upsert match result
+		var existing entities.MatchResult
+		if err := tx.Where("match_id = ?", matchID).First(&existing).Error; err != nil {
+			// No existing result — create
+			result := &entities.MatchResult{MatchID: matchID, HomeScore: homeScore, AwayScore: awayScore}
+			if err := tx.Create(result).Error; err != nil {
+				return fmt.Errorf("creating match result: %w", err)
+			}
+		} else {
+			existing.HomeScore = homeScore
+			existing.AwayScore = awayScore
+			if err := tx.Save(&existing).Error; err != nil {
+				return fmt.Errorf("updating match result: %w", err)
+			}
+		}
+
+		// 4. Mark match as completed
+		if err := tx.Model(&entities.Match{}).Where("id = ?", matchID).
+			Update("status", entities.MatchStatusCompleted).Error; err != nil {
+			return fmt.Errorf("updating match status: %w", err)
+		}
+
+		return nil
+	})
 }
 
 // CountTeamWins counts total wins for a team (as home or away) up to the given date.

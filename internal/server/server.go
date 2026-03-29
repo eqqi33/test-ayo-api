@@ -108,8 +108,9 @@ func (s *Server) setupRouter() {
 
 	api := r.Group("/api/v1")
 	{
-		// Auth (public)
+		// Auth (public) — stricter rate limit to mitigate brute-force/credential-stuffing
 		auth := api.Group("/auth")
+		auth.Use(middleware.RateLimiter(1, 5)) // 1 req/s per IP, burst 5
 		{
 			auth.POST("/register", authH.Register)
 			auth.POST("/login", authH.Login)

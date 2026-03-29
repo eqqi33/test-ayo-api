@@ -213,6 +213,11 @@ func (m *MockMatchRepository) UpdateResult(ctx context.Context, result *entities
 	return args.Error(0)
 }
 
+func (m *MockMatchRepository) SaveResultWithGoals(ctx context.Context, matchID uint, homeScore, awayScore int, goals []*entities.Goal) error {
+	args := m.Called(ctx, matchID, homeScore, awayScore, goals)
+	return args.Error(0)
+}
+
 func (m *MockMatchRepository) CountTeamWins(ctx context.Context, teamID uint, upToDate time.Time) (int64, error) {
 	args := m.Called(ctx, teamID, upToDate)
 	return args.Get(0).(int64), args.Error(1)

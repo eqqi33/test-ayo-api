@@ -169,6 +169,7 @@ func (s *matchService) ReportResult(ctx context.Context, matchID uint, req *mode
 	// Validate all goal scorers belong to home or away team, and count per team
 	homeGoalCount := 0
 	awayGoalCount := 0
+	goals := make([]*entities.Goal, 0, len(req.Goals))
 	for _, g := range req.Goals {
 		player, err := s.playerRepo.FindByID(ctx, g.PlayerID)
 		if err != nil {
@@ -182,6 +183,7 @@ func (s *matchService) ReportResult(ctx context.Context, matchID uint, req *mode
 		} else {
 			awayGoalCount++
 		}
+		goals = append(goals, &entities.Goal{MatchID: matchID, PlayerID: g.PlayerID, Minute: g.Minute})
 	}
 
 	// Validate score consistency with goals list
@@ -192,51 +194,14 @@ func (s *matchService) ReportResult(ctx context.Context, matchID uint, req *mode
 		return nil, fmt.Errorf("away_score (%d) does not match number of goals by away team players (%d)", req.AwayScore, awayGoalCount)
 	}
 
-	// Soft-delete existing goals for this match (allow re-reporting/corrections)
-	if err := s.goalRepo.SoftDeleteByMatchID(ctx, matchID); err != nil {
-		return nil, fmt.Errorf("failed to clear previous goals: %w", err)
+	// Atomically: delete old goals, insert new goals, upsert result, set status=completed
+	if err := s.matchRepo.SaveResultWithGoals(ctx, matchID, req.HomeScore, req.AwayScore, goals); err != nil {
+		return nil, fmt.Errorf("failed to save match result: %w", err)
 	}
 
-	// Create new goals
-	goals := make([]*entities.Goal, 0, len(req.Goals))
-	for _, g := range req.Goals {
-		goals = append(goals, &entities.Goal{
-			MatchID:  matchID,
-			PlayerID: g.PlayerID,
-			Minute:   g.Minute,
-		})
-	}
-
-	if err := s.goalRepo.CreateBatch(ctx, goals); err != nil {
-		return nil, fmt.Errorf("failed to save goals: %w", err)
-	}
-
-	// Upsert match result
-	existing, err := s.matchRepo.GetResultByMatchID(ctx, matchID)
+	result, err := s.matchRepo.GetResultByMatchID(ctx, matchID)
 	if err != nil {
-		// Create new result
-		result := &entities.MatchResult{
-			MatchID:   matchID,
-			HomeScore: req.HomeScore,
-			AwayScore: req.AwayScore,
-		}
-		if err := s.matchRepo.CreateResult(ctx, result); err != nil {
-			return nil, fmt.Errorf("failed to create match result: %w", err)
-		}
-		existing = result
-	} else {
-		// Update existing
-		existing.HomeScore = req.HomeScore
-		existing.AwayScore = req.AwayScore
-		if err := s.matchRepo.UpdateResult(ctx, existing); err != nil {
-			return nil, fmt.Errorf("failed to update match result: %w", err)
-		}
-	}
-
-	// Mark match as completed
-	match.Status = entities.MatchStatusCompleted
-	if err := s.matchRepo.Update(ctx, match); err != nil {
-		return nil, fmt.Errorf("failed to update match status: %w", err)
+		return nil, fmt.Errorf("failed to reload match result: %w", err)
 	}
 
 	goalResponses, err := s.buildGoalResponses(ctx, matchID)
@@ -246,12 +211,12 @@ func (s *matchService) ReportResult(ctx context.Context, matchID uint, req *mode
 
 	return &models.MatchResultResponse{
 		MatchID:     matchID,
-		HomeScore:   existing.HomeScore,
-		AwayScore:   existing.AwayScore,
-		FinalStatus: existing.FinalStatus(),
+		HomeScore:   result.HomeScore,
+		AwayScore:   result.AwayScore,
+		FinalStatus: result.FinalStatus(),
 		Goals:       goalResponses,
-		CreatedAt:   existing.CreatedAt,
-		UpdatedAt:   existing.UpdatedAt,
+		CreatedAt:   result.CreatedAt,
+		UpdatedAt:   result.UpdatedAt,
 	}, nil
 }
 

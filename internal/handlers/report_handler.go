@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 
 	"test-ayo/internal/models"
@@ -39,7 +40,8 @@ func (h *ReportHandler) GetAll(c *gin.Context) {
 
 	reports, total, err := h.reportService.GetMatchReports(c.Request.Context(), q.Offset(), q.Limit)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, models.Error("failed to fetch reports: "+err.Error()))
+		log.Printf("[ERROR] Report.GetAll: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("failed to fetch reports"))
 		return
 	}
 
@@ -69,11 +71,12 @@ func (h *ReportHandler) GetByMatchID(c *gin.Context) {
 
 	report, err := h.reportService.GetMatchReport(c.Request.Context(), id)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "match not found" || err.Error() == "match result not reported yet" {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Report.GetByMatchID: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 

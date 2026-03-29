@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 	"strconv"
 
@@ -41,11 +42,12 @@ func (h *TeamHandler) Create(c *gin.Context) {
 
 	team, err := h.teamService.Create(c.Request.Context(), &req)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "team name already exists" {
-			status = http.StatusConflict
+			c.JSON(http.StatusConflict, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Team.Create: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
@@ -142,13 +144,15 @@ func (h *TeamHandler) Update(c *gin.Context) {
 
 	team, err := h.teamService.Update(c.Request.Context(), id, &req)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "team not found" {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		} else if err.Error() == "team name already exists" {
-			status = http.StatusConflict
+			c.JSON(http.StatusConflict, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Team.Update: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
@@ -176,11 +180,12 @@ func (h *TeamHandler) Delete(c *gin.Context) {
 	}
 
 	if err := h.teamService.Delete(c.Request.Context(), id); err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "team not found" {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Team.Delete: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 

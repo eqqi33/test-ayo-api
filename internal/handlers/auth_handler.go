@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 
 	"test-ayo/internal/models"
@@ -38,11 +39,12 @@ func (h *AuthHandler) Register(c *gin.Context) {
 
 	user, err := h.authService.Register(c.Request.Context(), req.Name, req.Email, req.Password)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "email already registered" {
-			status = http.StatusConflict
+			c.JSON(http.StatusConflict, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Register: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 

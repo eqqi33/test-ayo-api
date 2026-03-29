@@ -20,6 +20,10 @@ type MatchRepository interface {
 	GetResultByMatchID(ctx context.Context, matchID uint) (*entities.MatchResult, error)
 	UpdateResult(ctx context.Context, result *entities.MatchResult) error
 
+	// SaveResultWithGoals atomically soft-deletes previous goals, inserts new ones,
+	// upserts the match result, and marks the match as completed — all in one transaction.
+	SaveResultWithGoals(ctx context.Context, matchID uint, homeScore, awayScore int, goals []*entities.Goal) error
+
 	// Aggregation for reports
 	CountTeamWins(ctx context.Context, teamID uint, upToDate time.Time) (int64, error)
 }

@@ -54,6 +54,12 @@ func seedTeamsPlayersMatches(db *gorm.DB) error {
 		return nil
 	}
 
+	return db.Transaction(func(tx *gorm.DB) error {
+		return seedTeamsPlayersMatchesTx(tx)
+	})
+}
+
+func seedTeamsPlayersMatchesTx(db *gorm.DB) error {
 	// ─── Teams ────────────────────────────────────────────────────────────────
 	teams := []*entities.Team{
 		{Name: "Garuda FC", YearFounded: 2010, Address: "Jl. Merdeka No. 1", City: "Jakarta"},

@@ -17,18 +17,18 @@ type LoginRequest struct {
 
 type CreateTeamRequest struct {
 	Name        string `json:"name" binding:"required,min=2,max=100"`
-	Logo        string `json:"logo"`
+	Logo        string `json:"logo" binding:"omitempty,max=512"`
 	YearFounded int    `json:"year_founded" binding:"required,min=1800,max=2100"`
-	Address     string `json:"address" binding:"required"`
-	City        string `json:"city" binding:"required"`
+	Address     string `json:"address" binding:"required,min=2,max=200"`
+	City        string `json:"city" binding:"required,min=2,max=100"`
 }
 
 type UpdateTeamRequest struct {
 	Name        string `json:"name" binding:"omitempty,min=2,max=100"`
-	Logo        string `json:"logo"`
+	Logo        string `json:"logo" binding:"omitempty,max=512"`
 	YearFounded int    `json:"year_founded" binding:"omitempty,min=1800,max=2100"`
-	Address     string `json:"address"`
-	City        string `json:"city"`
+	Address     string `json:"address" binding:"omitempty,min=2,max=200"`
+	City        string `json:"city" binding:"omitempty,min=2,max=100"`
 }
 
 // ─── Player Requests ──────────────────────────────────────────────────────────
@@ -75,7 +75,7 @@ type GoalRequest struct {
 type MatchResultRequest struct {
 	HomeScore int           `json:"home_score" binding:"min=0"`
 	AwayScore int           `json:"away_score" binding:"min=0"`
-	Goals     []GoalRequest `json:"goals"`
+	Goals     []GoalRequest `json:"goals" binding:"max=50"`
 }
 
 // ─── Pagination ───────────────────────────────────────────────────────────────
@@ -104,21 +104,21 @@ func (p *PaginationQuery) Offset() int {
 // TeamListQuery holds query params for listing teams.
 type TeamListQuery struct {
 	PaginationQuery
-	Search string `form:"search"` // cari berdasarkan nama atau kota
+	Search string `form:"search" binding:"omitempty,max=100"` // cari berdasarkan nama atau kota
 }
 
 // PlayerListQuery holds query params for listing players in a team.
 type PlayerListQuery struct {
 	PaginationQuery
-	Search   string `form:"search"`   // cari berdasarkan nama
-	Position string `form:"position"` // filter berdasarkan posisi
+	Search   string `form:"search" binding:"omitempty,max=100"`  // cari berdasarkan nama
+	Position string `form:"position" binding:"omitempty,max=50"` // filter berdasarkan posisi
 }
 
 // MatchListQuery holds query params for listing matches.
 type MatchListQuery struct {
 	PaginationQuery
-	Status string `form:"status"` // scheduled, completed
-	Search string `form:"search"` // cari berdasarkan nama tim
+	Status string `form:"status" binding:"omitempty,max=20"` // scheduled, completed
+	Search string `form:"search"`                            // cari berdasarkan nama tim
 }
 
 // ReportListQuery holds query params for listing match reports.

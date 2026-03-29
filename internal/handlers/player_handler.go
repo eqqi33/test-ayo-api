@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"log"
 	"net/http"
 
 	"test-ayo/internal/models"
@@ -48,15 +49,18 @@ func (h *PlayerHandler) Create(c *gin.Context) {
 
 	player, err := h.playerService.Create(c.Request.Context(), teamID, &req)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "team not found" {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		} else if containsSubstring(err.Error(), "already taken") {
-			status = http.StatusConflict
+			c.JSON(http.StatusConflict, models.Error(err.Error()))
+			return
 		} else if containsSubstring(err.Error(), "invalid position") {
-			status = http.StatusBadRequest
+			c.JSON(http.StatusBadRequest, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Player.Create: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
@@ -96,11 +100,12 @@ func (h *PlayerHandler) GetByTeam(c *gin.Context) {
 
 	players, total, err := h.playerService.GetByTeam(c.Request.Context(), teamID, q.Offset(), q.Limit, q.Search, q.Position)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "team not found" {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Player.GetByTeam: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
@@ -167,15 +172,18 @@ func (h *PlayerHandler) Update(c *gin.Context) {
 
 	player, err := h.playerService.Update(c.Request.Context(), id, &req)
 	if err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "player not found" {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		} else if containsSubstring(err.Error(), "already taken") {
-			status = http.StatusConflict
+			c.JSON(http.StatusConflict, models.Error(err.Error()))
+			return
 		} else if containsSubstring(err.Error(), "invalid position") {
-			status = http.StatusBadRequest
+			c.JSON(http.StatusBadRequest, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Player.Update: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
@@ -203,11 +211,12 @@ func (h *PlayerHandler) Delete(c *gin.Context) {
 	}
 
 	if err := h.playerService.Delete(c.Request.Context(), id); err != nil {
-		status := http.StatusInternalServerError
 		if err.Error() == "player not found" {
-			status = http.StatusNotFound
+			c.JSON(http.StatusNotFound, models.Error(err.Error()))
+			return
 		}
-		c.JSON(status, models.Error(err.Error()))
+		log.Printf("[ERROR] Player.Delete: %v", err)
+		c.JSON(http.StatusInternalServerError, models.Error("internal server error"))
 		return
 	}
 
